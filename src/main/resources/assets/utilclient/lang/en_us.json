@@ -1,0 +1,14 @@
+{
+  "key.category.utilclient.main": "Mahir'in Mekan Client",
+  "key.utilclient.hud": "Toggle HUD",
+  "key.utilclient.zoom": "Zoom (hold)",
+  "key.utilclient.fullbright": "Toggle Fullbright",
+  "key.utilclient.boost": "Toggle FPS Boost",
+  "key.utilclient.menu": "Open Settings Menu",
+  "key.utilclient.freelook": "Freelook (hold)",
+  "key.utilclient.behind": "BehindYou (hold)",
+  "key.utilclient.bind1": "Command Key 1",
+  "key.utilclient.bind2": "Command Key 2",
+  "key.utilclient.bind3": "Command Key 3",
+  "key.utilclient.bind4": "Command Key 4"
+}

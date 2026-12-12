@@ -1,0 +1,14 @@
+{
+  "key.category.utilclient.main": "Mahir'in Mekan Client",
+  "key.utilclient.hud": "HUD Aç/Kapat",
+  "key.utilclient.zoom": "Zoom (basılı tut)",
+  "key.utilclient.fullbright": "Fullbright Aç/Kapat",
+  "key.utilclient.boost": "FPS Boost Aç/Kapat",
+  "key.utilclient.menu": "Ayar Menüsünü Aç",
+  "key.utilclient.freelook": "Freelook (basılı tut)",
+  "key.utilclient.behind": "BehindYou (basılı tut)",
+  "key.utilclient.bind1": "Komut Tuşu 1",
+  "key.utilclient.bind2": "Komut Tuşu 2",
+  "key.utilclient.bind3": "Komut Tuşu 3",
+  "key.utilclient.bind4": "Komut Tuşu 4"
+}

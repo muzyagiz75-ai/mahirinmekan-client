@@ -1,0 +1,739 @@
+  [BOOST]	  [BOOST]
+ (adet) • 	 (count) • 
+ (kapalı)	 (off)
+ (shader uyumlu)	 (shader safe)
+ (toplam)	 (total)
+ dayanıklılığı %	 durability %
+ dayanıklılığı azaldı!	 durability is low!
+ dosya). 	 files). 
+ indirildi (	 downloaded (
+ indiriliyor...	 downloading...
+ oyuncu etiketlendi	 players tagged
+ uygulandı	 applied
+ • Görüş 	 • View 
+'Kendi Rengim' havasında gökyüzünün tepe rengi.	Top sky color of the 'My Color' weather.
+'Kendi Rengim' havasında gün batımı ışıması.	Sunset glow color of the 'My Color' weather.
+'Kendi Rengim' havasında ufuk/sis rengi.	Horizon/fog color of the 'My Color' weather.
+3. şahıs kamera	Third-person camera
+< Geri	< Back
+<Ben> ...	<Me> ...
+Aktif iksir efektlerini ikon ve süreyle listeler.	Lists active potion effects with icons and timers.
+Akış hızı	Flow speed
+Altın elma	Golden apple
+Ana menü arka planı	Main menu background
+Ara	Search
+Aranıyor...	Searching...
+Arka plan bulanık	Blurred background
+Arka plan şeffaflığı	Background transparency
+Arka plan	Background
+Artı	Plus
+Ayrı Combo paneli, hedef canı, efekt listesi ve eşya sayacı.	Separate combo panel, target health, effect list and item counter.
+AÇIK • 	ON • 
+AÇIK	ON
+Aç/kapa modu	Toggle mode
+Baktığım oyuncunun etiketini kaldır	Untag the player I'm looking at
+Baktığım oyuncuyu etiketle	Tag the player I'm looking at
+Baktığın bloğun çerçeve rengi.	Outline color of the block you look at.
+Baktığın bloğun çerçevesinin rengi ve kalınlığı.	Outline color and thickness of the block you look at.
+Bakış çizgisi rengi	Look line color
+Basınca bir sonraki FPS Boost seviyesine geçer: Dengeli, Yüksek, Maksimum, Patates (zayıf telefon/PC için en agresif), PC (güçlü bilgisayar: görüş mesafesi ve görüntü kalitesi kalır, FPS sınırı kalkar).	Switches to the next FPS Boost level: Balanced, High, Maximum, Potato (most aggressive, for weak phones/PCs), PC (strong computer: keeps view distance and quality, removes FPS cap).
+Basınca bir sonraki hava ön ayarına geçer.	Switches to the next weather preset.
+Basınca bir sonraki kıyafete geçer.	Switches to the next outfit.
+Basınca bir sonraki pelerine geçer.	Switches to the next cape.
+Basınca imleç stili değişir: artı, nokta, kare, daire.	Changes the crosshair style: plus, dot, square, circle.
+Batı (-X)	West (-X)
+Bağlantı hatası: 	Connection error: 
+Bilgi HUD	Info HUD
+Bilgi panelinde FPS göster.	Show FPS in the info panel.
+Bilgi panelinde X, Y, Z göster.	Show X, Y, Z in the info panel.
+Bilgi panelinde baktığın yönü göster.	Show facing direction in the info panel.
+Bilgi panelinde gerçek saati göster.	Show real time in the info panel.
+Bilgi panelinde ping göster.	Show ping in the info panel.
+Bitti	Done
+Biyom geçişi kapalı	Biome blend off
+Biyom renk yumuşatmasını kapatır; FPS artar, geçişler sert görünür.	Disables biome color smoothing; more FPS, harder transitions.
+Blok Çerçevesi	Block Outline
+Bot	Boots
+Boyut %.1fx	Size %.1fx
+Boyut	Size
+Boşluk tuşu	Space key
+Boşluk	Gap
+Bu HUD öğesinin (yazılar dahil) saydamlığı.	Opacity of this HUD element (including text).
+Bu HUD öğesinin büyüklüğü. HUD Düzenle'de de ayarlanır.	Size of this HUD element. Also adjustable in HUD Editor.
+Bu ayar menüsünün şeffaflığı, logosu ve ana menü görünümü.	Transparency and logo of this settings menu and the main menu look.
+Bu modülün ek ayarı yok.	This module has no extra settings.
+Bu sunucu için öğrenilmiş ihale fiyatlarını siler.	Deletes the auction prices learned for this server.
+Bu sunucunun fiyatlarını sil	Delete this server's prices
+Bulunduğun konumu 'Nokta N' adıyla kaydeder.	Saves your position as 'Point N'.
+Bulut mesafesi	Cloud distance
+Bulut mesafesini sınırla	Limit cloud distance
+Bulutlar kapalı	Clouds off
+Bulutları hiç çizmez; FPS artar.	Never draws clouds; more FPS.
+Bulutları yakın mesafeyle sınırlar.	Limits clouds to a short distance.
+Bulutların çizildiği en uzak mesafe. Düşük değer FPS artırır.	Farthest distance clouds are drawn. Lower value gives more FPS.
+Büyü parıltısını kapat	Disable enchant glint
+Büyülü eşyalardaki mor parıltıyı kapatır.	Removes the purple glint on enchanted items.
+Cerrah Mavi	Blue Scrubs
+Cerrah Mor	Purple Scrubs
+Cerrah Yeşil	Green Scrubs
+Chunk geçiş animasyonunu kapat	Disable chunk fade-in
+Client Etiketi	Client Tag
+Crosshair kollarının uzunluğu.	Length of the crosshair arms.
+Crosshair merkezindeki boşluk.	Gap at the center of the crosshair.
+Crosshair rengi sadece vurmaya basarken değişir.	Crosshair color changes only while attacking.
+Crosshair rengi	Crosshair color
+Crosshair saydamlığı.	Crosshair opacity.
+Crosshair'in arkasına koyu gölge çizer.	Draws a dark shadow behind the crosshair.
+Crosshair'in tam ortasına nokta koyar.	Puts a dot at the center of the crosshair.
+Daire	Circle
+Darkness efekti	Darkness effect
+Dayanıklılık bu yüzdenin altına düşünce uyarı verir.	Warns when durability falls below this percentage.
+Dayanıklılık bu yüzdenin altına inince uyarı verir (örn. %15).	Warns when durability falls below this percentage (e.g. 15%).
+Dayanıklılık uyarısı	Durability warning
+Dayanıklılık	Durability
+Dengeli	Balanced
+Dikkat: 	Warning: 
+Dinamik boşluk	Dynamic gap
+Diğer	Other
+Doğu (+X)	East (+X)
+Durum	Status
+Durum: 	Status: 
+Durum: AÇIK • 	Status: ON • 
+Durum: KAPALI	Status: OFF
+Düşük zırh uyarısı	Low armor warning
+Economy: bu sunucunun fiyatları silindi	Economy: this server's prices were deleted
+Efekt isimleri	Effect names
+Efekt listesinde isimleri ve seviyeyi (I, II) gösterir.	Shows names and levels (I, II) in the effect list.
+Efektin ne kadar uygulanacağı (100 = tam).	How strongly the effect is applied (100 = full).
+Efektler	Effects
+Ek görsel yük azaltma: bulut mesafesi, chunk geçiş animasyonu, vinyet, hasar sallanması ve büyü parıltısı. Kapatınca eski ayarlar geri gelir.	Extra visual load reduction: cloud distance, chunk fade-in, vignette, damage tilt and enchant glint. Turning it off restores old settings.
+Ekran karartma	Screen dimming
+Ekran kenarlarındaki koyulaşmayı kapatır.	Removes the darkening at screen edges.
+Eldeki eşya	Held item
+En düşük görüş mesafesi	Minimum view distance
+En son kaydedilen noktayı siler.	Deletes the most recently saved point.
+Entity gölgelerini kapatır; FPS artar.	Disables entity shadows; more FPS.
+Entity'lerin (mob, oyuncu) çizilme mesafe çarpanı.	Render distance multiplier for entities (mobs, players).
+Envanter dolu uyarısı	Inventory full warning
+Envanter, menü ve duraklatma ekranındayken FPS'i 30'a düşürür; gereksiz ısınma olmaz.	Drops FPS to 30 in inventory, menus and pause screen; avoids needless heating.
+Envanterde boş yer kalmayınca uyarır.	Warns when the inventory has no free slot.
+Envanterin dolu!	Your inventory is full!
+Eski renk	Old color
+Eski	Old
+Etiket kaldırıldı: 	Tag removed: 
+Etiket listesi temizlendi	Tag list cleared
+Etiket listesini temizle	Clear tag list
+Etiketlemek için bir oyuncuya bak	Look at a player to tag
+Etiketlendi: 	Tagged: 
+Etiketlenen tüm oyuncuları listeden siler.	Removes all tagged players from the list.
+Etiketlilere pelerinimi giydir	Put my cape on tagged players
+Etiketlilere skinimi giydir	Put my skin on tagged players
+Etrafında oyunun hesapladığı mesafe (yalnızca tek kişilik dünya).	Distance the game simulates around you (singleplayer only).
+Eşya Uyarısı	Item Alert
+Eşya eşiğin altına düşünce uyarır ve ses çalar.	Warns and plays a sound when an item falls below the threshold.
+Eşya sayacı	Item counter
+F3+B hitbox görünümünde göz hizasını gösteren çizginin rengi.	Color of the eye-level line in the F3+B hitbox view.
+F3+B hitbox görünümünde oyuncunun baktığı yönü gösteren çizginin rengi.	Color of the look-direction line in the F3+B hitbox view.
+F3+B hitbox kutusunun rengi.	Color of the F3+B hitbox box.
+F3+B ile açılan hitbox çizgilerinin rengi (kutu, göz ve bakış çizgisi).	Color of the hitbox lines shown with F3+B (box, eye and look line).
+FPS Boost'u kapatıp tüm ayarları eski haline getirir.	Turns FPS Boost off and restores all settings.
+FPS Boost'un şu anki durumu.	Current FPS Boost status.
+FPS Boost: değişiklikler geri alındı	FPS Boost: changes reverted
+FPS Boost: 	FPS Boost: 
+FPS Sınırı	FPS Limit
+FPS hedefin altına düşünce görüş mesafesini kendi azaltır, bol olunca artırır.	Lowers view distance by itself when FPS is under target, raises it when there's headroom.
+FPS limiti	FPS limit
+FPS sınırını ayarla (VSync kapalı)	Set FPS limit (VSync off)
+FPS'i istediğin değerde sınırlar; 260 = sınırsız. VSync'i de kapatabilir.	Caps FPS at the value you choose; 260 = unlimited. Can also turn VSync off.
+FPS, koordinat, yön, ping ve saat paneli.	Panel with FPS, coordinates, direction, ping and clock.
+Fare tuşları	Mouse buttons
+Fare tuşu kutularında CPS'i de yaz.	Also show CPS inside the mouse button boxes.
+Fiyatları öğren	Learn prices
+Fotoğraf	Photo
+Freelook kamera dönüş hızı.	Freelook camera rotation speed.
+Freelook sırasında kamerayı 3. şahıs görünümüne alır.	Switches the camera to third person during Freelook.
+Freelook'ta yukarı/aşağı bakışı ters çevirir.	Inverts up/down look in Freelook.
+Geri al	Undo
+Gökkuşağı	Rainbow
+Gökyüzünü istediğin havaya çevir: parlak mavi, gün batımı, mor gece... ya da kendi renklerin.	Turn the sky into any weather: bright blue, sunset, purple night... or your own colors.
+Gölge	Shadow
+Gölge, yumuşak ışık, bulut ve biyom geçişini kapatır (shader açıkken dokunmaz).	Disables shadows, smooth lighting, clouds and biome blend (untouched while a shader is on).
+Gölgeler kapalı	Shadows off
+Görsel	Visual
+Görünüm	Appearance
+Gösterilen nokta	Points shown
+Göz çizgisi rengi	Eye line color
+Göğüslük	Chestplate
+Gün Batımı	Sunset
+Güney (+Z)	South (+Z)
+Güç	Strength
+HUD Düzenle	Edit HUD
+HUD boyutu	HUD size
+HUD düzenleyiciyi açar; öğeleri fareyle sürükleyip bırak.	Opens the HUD editor; drag elements with the mouse.
+HUD panel zemininin ne kadar koyu/saydam olacağı.	How dark/transparent the HUD panel background is.
+HUD panellerinin arkasına yarı saydam koyu zemin koyar.	Puts a semi-transparent dark background behind HUD panels.
+HUD saydamlığı	HUD opacity
+HUD'da aynı anda kaç konum noktası görünsün.	How many waypoints show on the HUD at once.
+HUD'da göster	Show on HUD
+HUD'u taşı	Move HUD
+Hareket efektleri kapalı	Motion effects off
+Hareket, koşu ve havadayken imleç açılır (nişan yayılması gibi).	Crosshair spreads while moving, sprinting or airborne (like aim spread).
+Hasar alınca kameranın sallanmasını kapatır.	Disables camera shake when taking damage.
+Hasar sallanmasını kapat	Disable damage tilt
+Hassasiyet	Sensitivity
+Hava: 	Weather: 
+Hava: Parlak Mavi	Weather: Bright Blue
+Hedef FPS	Target FPS
+Hedef bilgisi	Target info
+Hedefe bakarken/vururken crosshair rengi.	Crosshair color while aiming at / hitting a target.
+Hedefe vurunca imlecin çevresinde kısa süre X işareti belirir.	A short X mark appears around the crosshair when you hit a target.
+Hepsi	All
+Hepsini sil	Delete all
+Iris varsa Shader menüsünden seç.	If Iris is installed, pick it from the Shader menu.
+Isı için FPS sınırı	FPS cap for heat
+KAPALI	OFF
+KATEGORİLER	CATEGORIES
+Kalınlık	Thickness
+Karanlıkta tam aydınlık görüş (varsayılan: B).	Full brightness in the dark (default: B).
+Kare	Square
+Kask	Helmet
+Kasvetli Gri	Gloomy Gray
+Kaynak Paketleri	Resource Packs
+Kayıtlı noktaları ekranda mesafe ve yönle göster.	Shows saved points on screen with distance and direction.
+Kaç chunk uzağı çizilsin. Düşük değer FPS'i en çok artıran ayardır.	How many chunks away to draw. A low value is the biggest FPS gain.
+Kendi Rengim	My Color
+Kendi adımda göster	Show on my own name
+Kendi adının önünde de amblem göster.	Also show the emblem in front of your own name.
+Kendi karakterine pelerin ekler (turuncu, mavi, siyah, mor, fotoğraflı, kırmızı netherite mızraklı ve logo). Sadece sen görürsün; elytra'da da aynı doku.	Adds a cape to your character (orange, blue, black, purple, photo, red with netherite spear and logo). Only you see it; same texture on elytra.
+Kendi karakterinin kıyafetini değiştirir (cerrah önlüğü veya logolu takım). Sadece sen görürsün, hesabının skin'i değişmez.	Changes your character's outfit (scrubs or logo suit). Only you see it; your account skin doesn't change.
+Kendi mikrofon rengi	My mic color
+Kendi mikrofonum	My microphone
+Keystrokes panelinde SPACE tuşunu da göster.	Also show the SPACE key in the Keystrokes panel.
+Keystrokes panelinde sol/sağ tık kutuları.	Left/right click boxes in the Keystrokes panel.
+Konum Noktaları	Waypoints
+Konum kaydedildi: Nokta 	Location saved: Point 
+Konum	Position
+Konumlarını kaydet (üs, çiftlik...). Ölünce ölüm noktası otomatik kaydedilir. HUD'da mesafe ve yön görünür (K/G/D/B).	Save locations (base, farm...). Your death point is saved automatically. Distance and direction show on the HUD (N/S/E/W).
+Konuşan oyuncuların HUD'daki rengi.	HUD color of players who are talking.
+Konuşan rengi	Talking color
+Koordinat	Coordinates
+Koşma/hız FOV bozulması ve hasar sallanmasını kapatır.	Disables sprint/speed FOV change and damage tilt.
+Kristal	Crystal
+Kristal/TNT/creeper patlamalarının ekranı kaplayan duman ve parlama parçacıklarını çizmez; FPS'i de korur.	Doesn't draw the screen-filling smoke and flash particles of crystal/TNT/creeper blasts; also saves FPS.
+Kutu rengi	Box color
+Kuzey (-Z)	North (-Z)
+Kıyafet: 	Outfit: 
+Lav sisi	Lava fog
+Lavın içindeyken görüşü açar.	Clears your vision while in lava.
+Listendeki oyunculara senin pelerinini (sadece senin ekranında) giydirir.	Puts your cape on players in your list (only on your screen).
+Listendeki oyunculara senin skin'ini (sadece senin ekranında) giydirir.	Puts your skin on players in your list (only on your screen).
+MEKAN CLIENT	MEKAN CLIENT
+MENÜ	MENU
+Maksimum	Maximum
+Mavi	Blue
+Menü Görünümü	Menu Look
+Menü arka planındaki bulanıklığı kapatır; FPS artar.	Disables the blur behind menus; more FPS.
+Menü açıkken oyun görüntüsünü bulanıklaştırır.	Blurs the game view while a menu is open.
+Menü açılınca arkadaki oyunun ne kadar kararacağı.	How much the game behind dims when the menu opens.
+Menü bulanıklığı kapalı	Menu blur off
+Menü kenar çubuğunda logo göster.	Show the logo in the menu sidebar.
+Menü panelinin koyuluğu.	Darkness of the menu panel.
+Menüde 30 FPS (serin)	30 FPS in menus (cool)
+Mesafe Ayarı	Distance
+Minimum parçacık	Minimum particles
+Mod Yükle	Get Mods
+Modlar	Mods
+Modül ara...	Search modules...
+Modüller	Modules
+Mor Gece	Purple Night
+Mor	Purple
+Nether Koordinatı	Nether Coordinates
+Nether Çevirici	Nether Converter
+Nişangahta olan oyuncunun adının önüne amblem koyar.	Puts the emblem in front of the name of the player in your crosshair.
+Nişangahta olan oyuncuyu etiket listesinden çıkarır.	Removes the player in your crosshair from the tag list.
+Nokta 	Point 
+Nokta	Dot
+Normal crosshair rengi. Tıkla, renk seçiciyi aç.	Normal crosshair color. Click to open the color picker.
+Okyanus	Ocean
+Orijinale dön	Reset to original
+Orta nokta	Center dot
+Otomatik FPS (mesafe ayarı)	Auto FPS (adjust distance)
+Otomatik FPS bu değeri tutmaya çalışır.	Auto FPS tries to hold this value.
+Otomatik FPS görüş mesafesini bunun altına indirmez.	Auto FPS won't drop view distance below this.
+Otomatik Koşu	Auto Sprint
+Overworld'deyken Nether koordinatını (x/8), Nether'deyken Overworld koordinatını (x*8) gösterir. Portal kurmak için.	Shows the Nether coordinate (x/8) in the Overworld and the Overworld coordinate (x*8) in the Nether. For building portals.
+Oyun açılışında kendi fotoğraf arka planını ve logonu gösterir.	Shows your own photo background and logo on startup.
+Oyuncu adının önüne M amblemi koyar. Kendi adın ve elle eklediğin oyuncular etiketlenir (sunucudan otomatik tanıma yok).	Puts the M emblem in front of player names. Your name and players you add by hand are tagged (no automatic server detection).
+Oyuncu	Player
+Oyunu yeniden başlat.	Restart the game.
+Oyunun çıkaracağı en yüksek FPS. 260 = sınırsız.	Highest FPS the game will render. 260 = unlimited.
+PC (güçlü bilgisayar)	PC (strong computer)
+Panel koyuluğu	Panel darkness
+Pantolon	Leggings
+Parlak Mavi	Bright Blue
+Parçacık & Hava	Particles & Weather
+Parçacıkları en aza indirir.	Reduces particles to a minimum.
+Parçacıkları ve yağmur/kar yarıçapını azaltır.	Reduces particles and the rain/snow radius.
+Patates (zayıf cihaz)	Potato (weak device)
+Patlama efektini gizle	Hide explosion effects
+Pelerin fiziği	Cape physics
+Pelerin	Cape
+Pelerin: 	Cape: 
+Pelerinin sallanma gücü. 1x = oyunun normali.	Cape swing strength. 1x = vanilla.
+Pembe Rüya	Pink Dream
+Performans	Performance
+PvP (tümü)	PvP (all)
+PvP Eşyalar	PvP Items
+Render mesafesi	Render distance
+Render, simülasyon ve varlık mesafesini tek yerden ayarla (hemen etki eder).	Set render, simulation and entity distance in one place (takes effect immediately).
+Renk seç	Pick color
+SMP (tümü)	SMP (all)
+SMP ihale menüsünü açınca fiyatları öğrenir; eşyanın üstüne gelince ihale fiyatını yazar. İhalede görülmemişse Bilinmiyor yazar. Sadece ihalesi olan sunucularda çalışır.	Learns prices when you open the SMP auction menu; shows the auction price when you hover an item. Shows Unknown if never seen in the auction. Only works on servers with an auction.
+Saat	Clock
+Saat: 	Time: 
+Saatin ne kadar hızlı aktığı. 0 = sabit kalır.	How fast time flows. 0 = frozen.
+Sade Grafik	Simple Graphics
+Sadece senin ekranında günün saatini değiştirir (0 hız = sabit).	Changes the time of day only on your screen (0 speed = frozen).
+Sadece vururken	Only when hitting
+Saldırı bekleme süresini imlecin altında çubukla gösterir; hazır olunca yeşil.	Shows the attack cooldown as a bar under the crosshair; green when ready.
+Saldırı çubuğu	Attack bar
+Saniyedeki sol | sağ tık sayısı.	Left | right clicks per second.
+Savaş	Combat
+Saydamlık %d%%	Opacity %d%%
+Saydamlık	Opacity
+Sayfa 	Page 
+Sen konuşurken HUD'daki rengin.	Your HUD color while you talk.
+Sen konuşurken seni de listede göster.	Also show yourself in the list while you talk.
+Sen	You
+Ses çal	Play sound
+Seviye	Level
+Seviye: 	Level: 
+Seçenekler > Kaynak Paketleri'nden aç.	Enable it from Options > Resource Packs.
+Seçili ayarları kaydedip hemen uygular.	Saves the selected settings and applies them now.
+Shader açıkken shader'ın çizdiği ayarlara dokunmaz.	Doesn't touch settings the shader draws while a shader is on.
+Shader uyumlu	Shader safe
+Shaderlar	Shaders
+Simple Voice Chat kuruluysa kimin konuştuğunu gösterir; renkleri senin seçtiğin.	If Simple Voice Chat is installed, shows who is talking; colors are your choice.
+Simülasyon	Simulation
+Siyah	Black
+Sohbet Uyarısı	Chat Alert
+Sohbette adın anıldı!	Your name was mentioned in chat!
+Sohbette adın geçince uyarı gösterir ve ses çalar (kendi yazdığın mesajlar sayılmaz).	Shows an alert and plays a sound when your name appears in chat (your own messages don't count).
+Son 'Uygula'daki ayarlara döner.	Goes back to the settings of the last 'Apply'.
+Son noktayı sil	Delete last point
+Sonraki	Next
+Sonuç bulunamadı.	No results found.
+Sonuç yok	No results
+Stil: 	Style: 
+Su altı sisi	Underwater fog
+Su altı, lav, toz kar ve Darkness (Warden) sisini kaldırır; her yeri net görürsün.	Removes underwater, lava, powder snow and Darkness (Warden) fog; you see clearly everywhere.
+Suyun altında görüşü açar.	Clears your vision underwater.
+Sıfırla	Reset
+Tek tuşla toplu FPS artışı: 5 seviye (Dengeli, Yüksek, Maksimum, Patates = zayıf cihazlar, PC = güçlü bilgisayarlar) + otomatik görüş mesafesi. Ayarlarını sadece düşürür, kapatınca hepsi eski haline döner. Kendi modülü açık olan ayarlara dokunmaz.	One-key bulk FPS boost: 5 levels (Balanced, High, Maximum, Potato = weak devices, PC = strong computers) + automatic view distance. Only lowers your settings; turning it off restores everything. Doesn't touch settings whose own module is on.
+Telefonun ısınmasını azaltır: FPS'i bu değerle sınırlar (60 önerilir). 260 = sınırsız ama çok ısıtır.	Reduces phone heating: caps FPS at this value (60 recommended). 260 = unlimited but heats a lot.
+Temiz Görüş	Clean View
+Ters dikey	Invert vertical
+Totem animasyonu boyutu	Totem animation size
+Totem patlayınca ekran ortasında çıkan büyük animasyonu küçültür. %100 = vanilla.	Shrinks the big animation in the middle of the screen when a totem pops. 100% = vanilla.
+Totem, altın elma, ender inci, iksir ve kristal sayısını gösterir.	Shows the count of totems, golden apples, ender pearls, potions and crystals.
+Toz kar sisi	Powder snow fog
+Toz karın içinde görüşü açar.	Clears your vision inside powder snow.
+Turuncu	Orange
+Tuşa basılı tutunca yakınlaştırır (varsayılan: Z).	Zooms in while the key is held (default: Z).
+Tuşa basılıyken kamerayı oyuncudan bağımsız çevirir (varsayılan: V).	Rotates the camera independently of the player while the key is held (default: V).
+Tuşta CPS	CPS on keys
+Tuşu basılı tutmak yerine bir kez basıp açıp kapatırsın.	Press once to toggle instead of holding the key.
+Tüm kayıtlı konum noktalarını siler.	Deletes all saved waypoints.
+Uyarı eşiği	Warning threshold
+Uyarıyla birlikte ses de çalar.	Also plays a sound with the warning.
+Uyarıyı tekrarla	Repeat warning
+Uygula	Apply
+VSync kapalı	VSync off
+VSync'i kapatır ve FPS sınırını aşağıdaki değere çeker. Açık olunca 'Isı için FPS sınırı' geçerli olur.	Turns VSync off and caps FPS at the value below. When on, 'FPS cap for heat' applies.
+VSync'i kapatır; FPS sınırı kalkar, görüntü yırtılabilir.	Turns VSync off; removes the FPS cap, tearing may occur.
+Varlık mesafesi	Entity distance
+Vinyeti kapat	Disable vignette
+Vurduğun oyuncunun canını ve zırhını gösterir.	Shows the health and armor of the player you hit.
+Vuruş işaretçisi	Hit marker
+Vuruş rengi	Hit color
+WASD, fare ve boşluk tuşlarını gösterir.	Shows WASD, mouse and space keys.
+Warden/Darkness efektinin karartmasını kaldırır.	Removes the dimming of the Warden/Darkness effect.
+Yakındaki 	Nearby 
+Yakındaki oyuncuları etiketle	Tag nearby players
+Yağmur yarıçapı	Rain radius
+Yağmur/kar efektinin çizildiği alan. Düşük = FPS artar.	Area where rain/snow is drawn. Lower = more FPS.
+Yeni chunk'ların yavaşça belirmesini kapatır.	Disables the slow fade-in of new chunks.
+Yeni	New
+Yumuşak ışık (AO) kapanır; FPS artar.	Smooth lighting (AO) turns off; more FPS.
+Yumuşak ışık kapalı	Smooth lighting off
+Yumuşaklık	Smoothness
+Yön	Direction
+Yön: 	Direction: 
+Yüksek	High
+Zaman Değiştirici	Time Changer
+Zoom'un ne kadar yavaş/yumuşak yapıldığı (ms).	How slow/smooth the zoom is (ms).
+Zırh Durumu	Armor Status
+Zırh düşük kaldıkça 15 saniyede bir tekrar uyarır.	While armor stays low, warns again every 15 seconds.
+Zırh panelinde eldeki eşyayı da göster.	Also show the held item in the armor panel.
+Zırh parçasının dayanıklılığı eşiğin altına düşünce ses çalar ve ekranda hangi parçanın azaldığını yazar.	Plays a sound when an armor piece's durability drops below the threshold and shows which piece is low.
+Zırh ve eldeki eşyanın dayanıklılığı.	Durability of armor and held item.
+Zırh ve eldeki eşyanın kalan dayanıklılığını yazar.	Shows the remaining durability of armor and held item.
+Zırh	Armor
+Zırh/alet dayanıklılığı azalınca veya envanter dolunca ekranın altında uyarır ve ses çalar.	Warns at the bottom of the screen and plays a sound when armor/tool durability is low or the inventory is full.
+Çerçeve rengi sürekli renk değiştirir.	Outline color keeps changing.
+Çerçeve rengi	Outline color
+Çevrendeki tüm oyuncuları etiket listesine ekler.	Adds all players around you to the tag list.
+Çizgi kalınlığı.	Line thickness.
+Çubuk dolu olduğunda da ekranda kalır.	Stays on screen even when the bar is full.
+Çubuk hep görünsün	Always show bar
+Çıkarmak için bir oyuncuya bak	Look at a player to remove
+Ölüm noktasını kaydet	Save death point
+Ölüm	Death
+Ölünce konum otomatik 'Ölüm' diye kaydedilir.	Your position is saved automatically as 'Death' when you die.
+Önceki	Previous
+Özel gökyüzü rengi	Custom sky color
+Özel imleç: 4 stil (artı, nokta, kare, daire), dinamik boşluk, vuruş işaretçisi ve saldırı bekleme çubuğu.	Custom crosshair: 4 styles (plus, dot, square, circle), dynamic gap, hit marker and attack cooldown bar.
+Özel ufuk rengi	Custom horizon color
+Özel ışıma rengi	Custom glow color
+Öğeyi sürükle  |  Dokun: seç, + / - ile boyut ve saydamlık  |  Bitti: kaydet	Drag an element  |  Tap: select, + / - for size and opacity  |  Done: save
+Üst üste kaç vuruş yaptığını gösterir (sadece oyunculara).	Shows how many hits in a row you landed (players only).
+İhale menüsünü açınca fiyatları otomatik kaydeder.	Automatically saves prices when you open the auction menu.
+İhale: 	Auction: 
+İhale: Bilinmiyor	Auction: Unknown
+İksir	Potion
+İleri tuşuna basınca otomatik koşar.	Sprints automatically when you press forward.
+İnci	Pearl
+İndir	Download
+İndirilemedi: 	Download failed: 
+Şu anki konumu kaydet	Save current position
+şeffaflık	transparency
+Batı	West
+Doğu	East
+Kuzey	North
+Güney	South
+Mod ara	Search mods
+bu sürüm için dosya yok	no file for this version
+Sol tık	Left click
+Sağ tık	Right click
+Yakın Oyuncu Uyarısı	Nearby Player Alert
+Belirlediğin mesafeye başka bir oyuncu yaklaşınca ekranda uyarır ve ses çalar (baskın/hırsız uyarısı).	Warns on screen and plays a sound when another player comes within the set distance (raid/thief alert).
+Mesafe	Distance
+Uyarıyla ses çal	Play sound with alert
+Anti-AFK	Anti-AFK
+AFK atılmamak için belirli aralıkla küçük zıplama ve hafif bakış hareketi yapar. Menü açıkken çalışmaz.	Makes a small jump and slight look movement at intervals to avoid AFK kick. Doesn't run while a menu is open.
+Aralık	Interval
+ yaklaştı (	 came close (
+Logo Turuncu	Logo Orange
+Logo Kırmızı	Logo Red
+Kırmızı Mızrak	Red Spear
+Logo	Logo
+Client Ağı	Client Network
+Aynı modu kullananlar birbirinin seçtiği skin ve pelerini görür, adlarının yanında M amblemi çıkar. Kendi kurduğun küçük ücretsiz bir servis gerekir (worker/KURULUM.md).	Players using this mod see each other's chosen skin and cape, with the M emblem next to their names. Needs a small free service you set up yourself (worker/KURULUM.md).
+Diğerlerinin kıyafetini göster	Show others' outfits
+Aynı servisi kullanan oyuncuların seçtiği skin/pelerini sende de gösterir.	Shows the skin/cape chosen by players using the same service.
+Adresi panodan yapıştır	Paste address from clipboard
+Servis adresini kopyala, sonra buna bas: adres kaydedilir.	Copy the service address, then press this: the address is saved.
+Bağlantı durumu	Connection status
+Servise bağlı mı? Sonucu ekranın altında yazar.	Is it connected? Shows the result at the bottom of the screen.
+Client Ağı adresi kaydedildi	Client Network address saved
+Panoda geçerli bir adres yok (https://...)	No valid address in clipboard (https://...)
+Client Ağı: 	Client Network: 
+Bağlı	Connected
+Adres girilmemiş	No address set
+Bağlantı hatası (	Connection error (
+Kapalı	Off
+Hile	Cheats
+İhale Araştır	Auction Research
+İhale ve order menülerini açınca fiyatları öğrenir; hangi eşyayı ihaleden alıp order'a satarak kâr edeceğini listeler. Eşyanın üstüne gelince order fiyatı ve kârı da yazar.	Learns prices when you open the auction and order menus; lists which items to buy from the auction and sell to orders for profit. Also shows the order price and profit when you hover an item.
+Kâr fırsatlarını aç	Open profit opportunities
+Öğrenilen ihale ve order fiyatlarından kâr listesini açar. Önce /ah ve order menülerini bir kez aç.	Opens the profit list from the learned auction and order prices. Open /ah and the order menu once first.
+Yenile	Refresh
+Henüz fırsat yok	No opportunities yet
+Order: 	Order: 
+Strateji: İhaleden ucuz al, order'a pahalı sat. (Komisyon/vergi hesaba katılmadı)	Strategy: Buy cheap from the auction, sell high to orders. (Fees/taxes not included)
+En iyi: 	Best: 
+İhale 	Auction 
+ → Order 	 → Order 
+Order 	Order 
+ • ihalede yok: topla/üret	 • not in auction: gather/craft
+İhale menüsünü aç	Open the auction menu
+Order menüsünü aç	Open the order menu
+: mod fiyatları kendisi öğrenir.	: the mod learns prices by itself.
+ / adet (ihaleden al → order'a sat)	 / item (buy from auction → sell to order)
+Order okundu	Order read
+İhale okundu	Auction read
+ eşya fiyatı öğrenildi	 item prices learned
+En iyi kâr: 	Best profit: 
+Şimdi ihale menüsünü de aç	Now open the auction menu too
+Şimdi order menüsünü de aç	Now open the order menu too
+/adet	/item
+Teşhis (menü başlığını göster)	Diagnostics (show menu title)
+Menü açınca sağda başlığını, tanınıp tanınmadığını ve ilk fiyat satırını gösterir. Okuma çalışmazsa ekran görüntüsü almak için aç.	Shows the menu title, whether it was recognized and the first price line on the right. Turn on to take a screenshot if reading doesn't work.
+Menü: 	Menu: 
+Tür: 	Type: 
+Tanınmadı	Not recognized
+Fiyat satırı bulunamadı	No price line found
+İhale	Auction
+Order	Order
+Duvar arkasını çizme (Entity Culling indir)	Don't draw behind walls (get Entity Culling)
+Duvarın/zeminin arkasında kalan oyuncu ve mobları çizmez (adlar görünür kalır), sadece baktığın yerleri çizer. Modrinth'ten Entity Culling modunu indirir; oyunu yeniden başlat.	Doesn't draw players and mobs behind walls/floors (names stay visible); only draws what you look at. Downloads the Entity Culling mod from Modrinth; restart the game.
+indiriliyor...	downloading...
+zaten yüklü	already installed
+Akıllı Render	Smart Render
+Duvarın/zeminin arkasında kalan oyuncu ve mobları çizmez, sadece görüş hattındakileri çizer (FPS artar). Oyuncu adları duvar arkasında da görünür kalır.	Doesn't draw players and mobs behind walls/floors, only those in line of sight (more FPS). Player names stay visible through walls.
+Gizlenenlerin adı görünsün	Show names of hidden
+Duvar arkasında çizilmeyen oyuncuların adı ekranda vanilla'daki gibi görünmeye devam eder.	Names of players hidden behind walls keep showing on screen like in vanilla.
+Anti-AFK hareketinin kaç saniyede bir yapılacağı.	How often (in seconds) the Anti-AFK movement happens.
+Uyarı ya da işlemin geçerli olduğu mesafe (blok).	Distance (in blocks) where the alert or action applies.
+FPS Boost'un ne kadar agresif olacağı.	How aggressive FPS Boost is.
+Yakın oyuncu uyarısıyla birlikte ses de çalar.	Also plays a sound with the nearby player alert.
+Tekerlek ile ayarla	Adjust with scroll wheel
+Zoom sırasında fare tekerleği yakınlaştırmayı artırır/azaltır.	While zooming, the mouse wheel increases/decreases magnification.
+Gerçek saati kullan	Use real time
+Oyun saatini bilgisayarının gerçek saatine eşitler.	Syncs the game clock with your computer's real time.
+Hız	Speed
+Hız: 	Speed: 
+Bilgi panelinde yatay hızını (blok/s) gösterir.	Shows your horizontal speed (blocks/s) in the info panel.
+Bellek	Memory
+Bilgi panelinde kullanılan RAM miktarını gösterir.	Shows used RAM in the info panel.
+Yüzde göster	Show percentage
+Zırh dayanıklılığını sayı yerine yüzde olarak gösterir.	Shows armor durability as a percentage instead of a number.
+Gamma modu: parlaklığı (gamma) yükselterek karanlıkta tam aydınlık görüş (varsayılan: B).	Gamma mode: raises brightness (gamma) for full visibility in the dark (default: B).
+Gamma	Gamma
+Gece görüşü efekti (yedek)	Night vision effect (fallback)
+Parlaklık seviyesi (1-1000). 16 genelde tam aydınlıktır; daha yüksek değerler görüntüyü beyazlatabilir.	Brightness level (1-1000). 16 is usually full bright; higher values may wash out the image.
+Gamma yazılamazsa kullan: gece görüşü efekti ekler (HUD'da efekt simgesi çıkabilir).	Use if gamma can't be written: adds a night vision effect (an effect icon may show in the HUD).
+Bulut tonu	Cloud tint
+Bulutları seçili havanın rengine uydurur (gün batımında pembe/turuncu, kasvette gri).	Tints clouds to match the selected weather (pink/orange at sunset, gray when gloomy).
+Bulut yüksekliği	Cloud height
+Bulutların yüksekliği. 0 = vanilla; 100-150 gibi düşük değerler bulutları daha yakın ve gerçekçi gösterir.	Cloud height. 0 = vanilla; low values like 100-150 make clouds look closer and more realistic.
+Hareket bulanıklığı. Hafif (düşük FPS maliyetli) Motion Blur X modunu Modrinth'ten indirir; kurulunca kendi ayarını kullanır.	Motion blur. Downloads the lightweight Motion Blur X mod from Modrinth; once installed it uses its own settings.
+Motion Blur X'i indir	Download Motion Blur X
+Modrinth'ten Motion Blur X modunu indirir (mods klasörüne). Sonra oyunu yeniden başlat.	Downloads the Motion Blur X mod from Modrinth (into the mods folder). Then restart the game.
+Son isabetinin mesafesini gösterir (3.00'ın üstü turuncu).	Shows the distance of your last hit (above 3.00 is orange).
+Fare hareketini küçük bir kutuda nokta olarak gösterir.	Shows mouse movement as a dot in a small box.
+Aç/kapa eğilme (Toggle Sneak)	Toggle Sneak
+Eğilme tuşuna bir kez basınca eğilmeye devam eder, tekrar basınca bırakır.	Press the sneak key once to keep sneaking, press again to release.
+İleri tuşuna basınca otomatik koşar; isteğe bağlı olarak eğilmeyi (sneak) tuşa basılı tutmadan aç/kapa yapar.	Automatically sprints when you press forward; optionally toggles sneak without holding the key.
+Reach: 	Reach: 
+Reach	Reach
+Mousestrokes	Mousestrokes
+Sohbette kendi adını takma adla değiştirir (sadece senin ekranında; yayın/ekran görüntüsü için).	Replaces your own name in chat with an alias (only on your screen; for streaming/screenshots).
+Takma ad: 	Alias: 
+Nick Hider	Nick Hider
+Gizli	Hidden
+Anonim	Anonymous
+Bulunduğun biyomun adını gösterir.	Shows the name of the biome you are in.
+Durduğun yerin ışık seviyesini gösterir (0-15; canavarlar 0'da doğar).	Shows the light level where you stand (0-15; mobs spawn at 0).
+Oyun içi günün saatini gösterir (06:00 gün doğumu).	Shows the in-game time of day (06:00 is sunrise).
+Dünyanın kaçıncı gününde olduğunu gösterir.	Shows which day of the world it is.
+Bu oturumda ne kadar süredir oyundasın.	How long you have been playing this session.
+Bağlı olduğun sunucunun adresini gösterir.	Shows the address of the server you are connected to.
+Koşuyor, eğiliyor, uçuyor veya yüzüyor durumunu gösterir.	Shows whether you are sprinting, sneaking, flying or swimming.
+Elindeki eşyanın adını ve kalan dayanıklılığını gösterir.	Shows the name and remaining durability of the item in your hand.
+Canını sayı olarak gösterir (altın kalp dahil).	Shows your health as a number (including absorption).
+Açlık seviyeni sayı olarak gösterir.	Shows your hunger level as a number.
+Deneyim seviyeni gösterir.	Shows your experience level.
+Baktığın bloğun adını gösterir.	Shows the name of the block you are looking at.
+Bulunduğun chunk'ın koordinatını gösterir.	Shows the coordinates of the chunk you are in.
+Yakınındaki (yüklü bölgedeki) oyuncu sayısını gösterir.	Shows the number of players near you (in the loaded area).
+Biyom	Biome
+Işık Seviyesi	Light Level
+Oyun Saati	Game Time
+Gün Sayacı	Day Counter
+Oyun Süresi	Play Time
+Sunucu Adresi	Server Address
+Hareket Durumu	Movement Status
+Eldeki Eşya	Held Item
+Can Göstergesi	Health Display
+Açlık Göstergesi	Hunger Display
+XP Seviyesi	XP Level
+Bakılan Blok	Targeted Block
+Chunk Koordinatı	Chunk Coordinates
+Oyuncu Sayısı	Player Count
+Biyom: 	Biome: 
+Işık: 	Light: 
+Oyun saati: 	Game time: 
+Gün: 	Day: 
+Süre: 	Time: 
+Sunucu: 	Server: 
+Can: 	Health: 
+Açlık: 	Hunger: 
+XP Seviyesi: 	XP Level: 
+Blok: 	Block: 
+Chunk: 	Chunk: 
+Oyuncular: 	Players: 
+Tek oyunculu	Singleplayer
+Uçuyor	Flying
+Yüzüyor	Swimming
+Eğiliyor	Sneaking
+Koşuyor	Sprinting
+Yürüyor	Walking
+Elin boş	Empty hand
+Sohbet Geliştirme	Chat Enhancements
+Sohbet mesajlarına saat ekler ve adının geçtiği mesajları ★ ile işaretler (sadece senin ekranında).	Adds timestamps to chat messages and marks messages mentioning your name with ★ (only on your screen).
+Saat damgası	Timestamp
+Adım geçince işaretle	Mark mentions of my name
+Hava Değiştirici	Weather Changer
+Sadece senin ekranında yağmuru/fırtınayı kaldırır veya zorla başlatır.	Removes or forces rain/thunder (only on your screen).
+Hava durumu: 	Weather: 
+Hava durumu: Açık	Weather: Clear
+Hava durumu: Yağmur	Weather: Rain
+Hava durumu: Fırtına	Weather: Thunderstorm
+FOV Ayarı	FOV Setting
+Görüş açısını sabitler (koşarken/efektlerle değişmez); 110'un üstüne de çıkabilir.	Locks the field of view (does not change while sprinting/with effects); can go above 110.
+FOV	FOV
+HUD Gizleme	Hide HUD
+Seçtiğin vanilla ekran öğelerini gizler (skor tablosu, boss bar vb.).	Hides selected vanilla screen elements (scoreboard, boss bar, etc.).
+Skor tablosu	Scoreboard
+Boss bar	Boss bar
+Altyazılar	Subtitles
+Başlık yazıları	Title text
+Eşya adı yazısı	Held item name
+Eşya İpuçları	Item Tips
+Eşyanın üzerine gelince dayanıklılık ve eşya kimliği satırı ekler.	Adds durability and item ID lines when you hover an item.
+Dayanıklılık satırı	Durability line
+Eşya kimliği	Item ID
+Dayanıklılık: 	Durability: 
+Takma ad: Gizli	Alias: Hidden
+Takma ad: Oyuncu	Alias: Player
+Takma ad: Steve	Alias: Steve
+Takma ad: Anonim	Alias: Anonymous
+Her sohbet satırının başına [SS:DD] saatini ekler.	Adds the [HH:MM] time to the start of each chat line.
+Adının geçtiği mesajın başına ★ koyar (sunucunun sohbet biçimine göre değişebilir).	Puts ★ before messages mentioning your name (may vary by the server's chat format).
+Basınca sıradaki hava durumuna geçer: Açık, Yağmur, Fırtına (sadece senin ekranında).	Press to cycle weather: Clear, Rain, Thunderstorm (only on your screen).
+Görüş açısı. Vanilla 30-110 arası; burada 140'a kadar.	Field of view. Vanilla is 30-110; here up to 140.
+Sağdaki sunucu skor tablosunu gizler.	Hides the server scoreboard on the right.
+Üstteki boss can çubuğunu gizler.	Hides the boss health bar at the top.
+Ses altyazılarını gizler.	Hides sound subtitles.
+Ekran ortasında çıkan büyük başlık yazılarını gizler.	Hides big title text in the middle of the screen.
+Eşya değiştirince hotbar üstünde çıkan adı gizler.	Hides the name that appears above the hotbar when switching items.
+Eşya ipucuna kalan dayanıklılığı ekler.	Adds remaining durability to the item tooltip.
+Eşya ipucuna minecraft:eşya_adı satırını ekler.	Adds the minecraft:item_name line to the item tooltip.
+Low Health	Low Health
+Canın azalınca ekran kenarlarında kırmızı, nabız gibi atan bir uyarı çerçevesi gösterir.	Shows a pulsing red warning frame around the screen edges when your health is low.
+Kalp eşiği	Heart threshold
+Nabız (yanıp sönme)	Pulse (flashing)
+Can bu kalp sayısının altına inince uyarı çıkar (1 kalp = 2 can).	The warning shows when health drops below this many hearts (1 heart = 2 HP).
+Kırmızı çerçeve kalp atışı gibi yanıp söner.	The red frame flashes like a heartbeat.
+Low Fire	Low Fire
+Yanarken ekranı kaplayan ateş katmanını gizler.	Hides the fire overlay that covers the screen while burning.
+Inventory Sneak	Inventory Sneak
+Envanterde Shift'e basılı tutunca karakter önizlemesi eğilir.	Holding Shift in the inventory makes the character preview crouch.
+Shield Raise	Shield Raise
+Kalkanın birinci şahıs görünümde yüksekliğini ayarlar (sadece görüntü).	Adjusts the first-person height of your shield (visual only).
+Kalkık değilken yükseklik	Height when not raised
+Kalkıkken yükseklik	Height when raised
+Side Shield	Side Shield
+Bloklamıyorken kalkanı yana çeker.	Moves the shield to your side while not blocking.
+Merkezden uzaklık	Blocking distance from center
+No Pumpkin Blur	No Pumpkin Blur
+Kabak başındayken ekranı kaplayan bulanık kabak katmanını gizler.	Hides the blurry pumpkin overlay when wearing a pumpkin.
+Komut Tuşları	Command Keys
+Bir tuşa komut veya mesaj bağla (örn. /spawn). Tuşları Ayarlar > Kontroller'den atarsın.	Bind a command or message to a key (e.g. /spawn). Assign the keys in Options > Controls.
+Komutları düzenle	Edit commands
+4 komut/mesaj yazarsın; tuşlarını Kontroller menüsünden atarsın.	Write 4 commands/messages; assign their keys in the Controls menu.
+Kaydet ve Geri	Save and Back
+Örnek: /spawn  veya düz mesaj. Tuşu Ayarlar > Kontroller'den ata.	Example: /spawn or a plain message. Assign the key in Options > Controls.
+Shulker içeriği (Shift)	Shulker contents (Shift)
+Shulker kutusunun üzerine gelip Shift'e basınca tüm içeriğin özetini gösterir.	Hover a shulker box and press Shift to see a summary of all its contents.
+İçerik özeti:	Contents summary:
+Shift: içerik özeti (	Shift: contents summary (
+Tab MS	Tab MS
+Oyuncu listesinde (Tab) ping çubuğu yerine renkli ms sayısını gösterir.	Shows a colored ms number instead of the ping bars in the player list (Tab).
+
+Akıllı seç (FPS'ine göre)	Auto-pick (by your FPS)
+Boştayken FPS düşür	Lower FPS when idle
+FPS Boost: önce oyunda birkaç saniye oyna, FPS'ini ölçeyim	FPS Boost: play for a few seconds first so I can measure your FPS
+Mod ara...	Search mods...
+İndiriliyor	Downloading
+Yüklendi	Installed
+Tekrar dene	Retry
+Aranıyor	Searching
+Oyuncu başları	Player heads
+Ses seviyesi çubuğu	Volume meter
+En fazla satır	Max rows
+Tam vurabilirken renk	Color when a full hit is ready
+Hazır rengi	Ready color
+Gökyüzü seç (resimli)	Pick sky (with pictures)
+Kıyafet seç (önizlemeli)	Pick outfit (with preview)
+Pelerin seç (önizlemeli)	Pick cape (with preview)
+Gökyüzü Seç	Pick a Sky
+Kıyafet Seç	Pick an Outfit
+Pelerin Seç	Pick a Cape
+Seçili	Selected
+Seçili (modül kapalı)	Selected (module off)
+Uygulandı	Applied
+Tıkla ve uygula	Click to apply
+Tamam	Done
+Modül: AÇIK	Module: ON
+Modül: KAPALI	Module: OFF
+Zirve	Zenith
+Ufuk	Horizon
+Işıma	Glow
+Altın Saat	Golden Hour
+Cennet	Paradise
+Kızıl Gün Batımı	Crimson Sunset
+Aurora	Aurora
+Buz Mavisi	Ice Blue
+Lav	Lava
+Neon Mor	Neon Purple
+Nane	Mint
+Şeker	Candy
+Gece Mavisi	Midnight Blue
+Çöl	Desert
+Orman Sisi	Forest Mist
+Vaporwave	Vaporwave
+Ay Işığı	Moonlight
+Kan Kırmızısı	Blood Red
+Zümrüt	Emerald
+Alaska	Alaska
+Cerrah Kırmızı	Scrubs Red
+Cerrah Turuncu	Scrubs Orange
+Cerrah Pembe	Scrubs Pink
+Cerrah Siyah	Scrubs Black
+Cerrah Beyaz	Scrubs White
+Kırmızı	Red
+Yeşil	Green
+Pembe	Pink
+Beyaz	White
+Altın	Gold
+Galaksi	Galaxy
+Buz	Ice
+Kozmetik	Cosmetics
+Kozmetik seç (önizlemeli)	Pick cosmetics (with preview)
+Yaylı pelerin fiziği	Spring cape physics
+Hepsini aç	Enable all
+Hepsini kapat	Disable all
+Açık	On
+Bandana	Bandana
+Halo	Halo
+Taç	Crown
+Silindir Şapka	Top Hat
+Kedi Kulağı	Cat Ears
+Güneş Gözlüğü	Sunglasses
+Kanatlar	Wings
+Kuyruk	Tail
+Alev	Flame
+Neon Izgara	Neon Grid
+Sakura	Sakura
+Pelerin yay gibi geriden gelir ve hafifçe sallanıp oturur.	The cape follows like a spring and settles with a slight sway.
+İki renk geçişi	Two-color fade
+İkinci renk	Second color
+Animasyon hızı	Animation speed
+Blok içi dolgu	Block fill
+Görüntü kalitesine dokunma	Keep visual quality untouched
+
+Büyücü Şapkası	Wizard Hat
+Şeytan Boynuzu	Devil Horns
+Kulaklık	Headphones
+Tavşan Kulağı	Bunny Ears
+Atkı	Scarf
+Sırt Çantası	Backpack
+Korsan Göz Bandı	Pirate Eyepatch
+Ekranda nokta işareti (waypoint)	On-screen waypoint marker
+Nether/Overworld karşılığı	Nether/Overworld equivalent
+Ölüm noktalarını sil	Delete death points
+Ölüm noktasına varınca sil	Delete death point when reached
+Ölüm noktaları silindi	Death points deleted
+Kayıtlı ölüm noktası yok	No saved death points

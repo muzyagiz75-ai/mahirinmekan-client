@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "utilclient",
+  "version": "${version}",
+  "name": "Mahir'in Mekan Client",
+  "description": "Mahir'in Mekan Client: HUD, CPS, keystrokes, zırh durumu, zoom, freelook, blok çerçevesi, fullbright ve FPS boost.",
+  "authors": ["Mahir'in Mekan"],
+  "license": "MIT",
+  "icon": "assets/utilclient/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.utilclient.UtilClient"],
+    "modmenu": ["com.example.utilclient.ModMenuIntegration"],
+    "voicechat": ["com.example.utilclient.VoiceChatPlugin"]
+  },
+  "mixins": ["utilclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "voicechat": "*"
+  }
+}

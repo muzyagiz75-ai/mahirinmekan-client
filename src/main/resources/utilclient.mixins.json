@@ -1,0 +1,38 @@
+{
+  "required": false,
+  "package": "com.example.utilclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CameraMixin",
+    "TabPingMixin",
+    "FireOverlayMixin",
+    "PumpkinOverlayMixin",
+    "ShieldMixin",
+    "InventorySneakMixin",
+    "ChatNickMixin",
+    "CloudMixin",
+    "MouseScrollMixin",
+    "PlayerSkinMixin",
+    "NameTagMixin",
+    "CapePhysicsMixin",
+    "FogRendererMixin",
+    "SkyRenderingMixin",
+    "DarknessMixin",
+    "EntityHitboxMixin",
+    "EntityCullMixin",
+    "TextTranslateMixin",
+    "TextWidthMixin",
+    "ParticleManagerMixin",
+    "TotemScaleMixin",
+    "StatusEffectHudMixin",
+    "FogModifierMixin",
+    "EntityMixin",
+    "GameRendererMixin",
+    "TitleScreenMixin",
+    "VertexRenderingMixin",
+    "WorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

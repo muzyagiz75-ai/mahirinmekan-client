@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "utilclient:font/logo.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": ["\ue000"]
+    }
+  ]
+}
