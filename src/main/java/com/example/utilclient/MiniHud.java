@@ -3,7 +3,11 @@ package com.example.utilclient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 
@@ -26,6 +30,25 @@ public final class MiniHud {
 		long hour = (t / 1000L + 6L) % 24L;
 		long min = (t % 1000L) * 60L / 1000L;
 		return String.format("%02d:%02d", hour, min);
+	}
+
+	private static String count(MinecraftClient mc, String name, Item item) {
+		int n = 0;
+		var inv = mc.player.getInventory();
+		for (int i = 0; i < inv.size(); i++) {
+			var st = inv.getStack(i);
+			if (st.isOf(item)) {
+				n += st.getCount();
+			}
+		}
+		return name + ": " + n;
+	}
+
+	private static String compass(float yaw) {
+		String[] n = {"G", "GB", "B", "KB", "K", "KD", "D", "GD"};
+		int i = Math.floorMod(Math.round(yaw / 45.0f), 8);
+		// yaw 0 = güney; sırayı kuzey-merkezli diziye çevir
+		return n[(i + 4) % 8];
 	}
 
 	public static final List<Def> DEFS = List.of(
@@ -93,6 +116,28 @@ public final class MiniHud {
 		}),
 		new Def("chunk", "Chunk Koordinatı", "Bulunduğun chunk'ın koordinatını gösterir.",
 			mc -> "Chunk: " + (mc.player.getBlockX() >> 4) + ", " + (mc.player.getBlockZ() >> 4)),
+		new Def("speed", "Hız", "Yatay hızını saniyedeki blok olarak gösterir.", mc -> {
+			var v = mc.player.getVelocity();
+			return String.format("Hız: %.1f blok/sn", Math.hypot(v.x, v.z) * 20.0);
+		}),
+		new Def("direction", "Yön", "Baktığın yönü pusula harfleriyle gösterir.",
+			mc -> "Yön: " + compass(mc.player.getYaw())),
+		new Def("target", "Hedef Can", "Baktığın canlının canını gösterir.", mc -> {
+			if (mc.crosshairTarget instanceof EntityHitResult eh && eh.getEntity() instanceof LivingEntity le) {
+				return String.format("%s: %.1f / %.1f", le.getName().getString(), le.getHealth(), le.getMaxHealth());
+			}
+			return "";
+		}),
+		new Def("totems", "Totem Sayısı", "Envanterindeki Ölümsüzlük Totemi sayısı.",
+			mc -> count(mc, "Totem", Items.TOTEM_OF_UNDYING)),
+		new Def("crystals", "Kristal Sayısı", "Envanterindeki End Kristali sayısı.",
+			mc -> count(mc, "Kristal", Items.END_CRYSTAL)),
+		new Def("pearls", "İnci Sayısı", "Envanterindeki Ender İncisi sayısı.",
+			mc -> count(mc, "İnci", Items.ENDER_PEARL)),
+		new Def("gapples", "Altın Elma Sayısı", "Envanterindeki Altın Elma sayısı.",
+			mc -> count(mc, "Altın Elma", Items.GOLDEN_APPLE)),
+		new Def("arrows", "Ok Sayısı", "Envanterindeki ok sayısı.",
+			mc -> count(mc, "Ok", Items.ARROW)),
 		new Def("players", "Oyuncu Sayısı", "Yakınındaki (yüklü bölgedeki) oyuncu sayısını gösterir.",
 			mc -> "Oyuncular: " + mc.world.getPlayers().size())
 	);
