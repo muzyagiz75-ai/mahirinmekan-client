@@ -47,8 +47,8 @@ public final class MiniHud {
 	private static String compass(float yaw) {
 		String[] n = {"G", "GB", "B", "KB", "K", "KD", "D", "GD"};
 		int i = Math.floorMod(Math.round(yaw / 45.0f), 8);
-		// yaw 0 = güney; sırayı kuzey-merkezli diziye çevir
-		return n[(i + 4) % 8];
+		// Minecraft'ta yaw 0 = güney, 90 = batı, 180 = kuzey; dizi güneyden başlar
+		return n[i];
 	}
 
 	public static final List<Def> DEFS = List.of(
