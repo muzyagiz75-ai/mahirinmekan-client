@@ -737,3 +737,11 @@ Nether/Overworld karşılığı	Nether/Overworld equivalent
 Ölüm noktasına varınca sil	Delete death point when reached
 Ölüm noktaları silindi	Death points deleted
 Kayıtlı ölüm noktası yok	No saved death points
+Varlık Sayacı	Entity Counter
+Yüklü bölgedeki canlı ve varlık sayısını gösterir (performans için).	Shows how many entities are loaded (useful for performance).
+Bakış Açısı	Look Angles
+Yaw ve pitch açılarını gösterir.	Shows your yaw and pitch angles.
+En Yakın Oyuncu	Nearest Player
+Sana en yakın diğer oyuncunun adını ve uzaklığını gösterir.	Shows the nearest other player's name and distance.
+Tema rengi	Theme color
+Tema rengini sıfırla	Reset theme color

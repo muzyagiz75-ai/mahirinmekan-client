@@ -139,8 +139,38 @@ public final class MiniHud {
 		new Def("arrows", "Ok Sayısı", "Envanterindeki ok sayısı.",
 			mc -> count(mc, "Ok", Items.ARROW)),
 		new Def("players", "Oyuncu Sayısı", "Yakınındaki (yüklü bölgedeki) oyuncu sayısını gösterir.",
-			mc -> "Oyuncular: " + mc.world.getPlayers().size())
+			mc -> "Oyuncular: " + mc.world.getPlayers().size()),
+		new Def("entities", "Varlık Sayacı", "Yüklü bölgedeki canlı ve varlık sayısını gösterir (performans için).", mc -> {
+			int n = 0;
+			for (var e : mc.world.getEntities()) {
+				n++;
+			}
+			return "Varlık: " + n;
+		}),
+		new Def("angles", "Bakış Açısı", "Yaw ve pitch açılarını gösterir.",
+			mc -> String.format("Yaw %.1f  Pitch %.1f", net.minecraft.util.math.MathHelper.wrapDegrees(mc.player.getYaw()), mc.player.getPitch())),
+		new Def("nearest", "En Yakın Oyuncu", "Sana en yakın diğer oyuncunun adını ve uzaklığını gösterir.", mc -> {
+			net.minecraft.entity.player.PlayerEntity best = null;
+			double bd = Double.MAX_VALUE;
+			for (var o : mc.world.getPlayers()) {
+				if (o == mc.player) {
+					continue;
+				}
+				double d = o.squaredDistanceTo(mc.player);
+				if (d < bd) {
+					bd = d;
+					best = o;
+				}
+			}
+			return best == null ? "" : "En yakın: " + best.getName().getString() + "  " + Math.round(Math.sqrt(bd)) + "m";
+		})
 	);
+
+	private static final java.util.Set<String> HIDDEN = java.util.Set.of("Varlık Sayacı", "Bakış Açısı", "En Yakın Oyuncu");
+
+	public static boolean isHidden(String label) {
+		return HIDDEN.contains(label);
+	}
 
 	private MiniHud() {
 	}

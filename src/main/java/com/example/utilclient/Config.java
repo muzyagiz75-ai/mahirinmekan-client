@@ -66,6 +66,7 @@ public class Config {
 	public boolean damageTintEnabled = false;
 	public double damageTintPower = 60;
 	public boolean behindEnabled = false;
+	public int accentColor = 0xFF8C1A;
 	public boolean lowHpEnabled = false;
 	public double lowHpHearts = 4;
 	public boolean lowHpPulse = true;
@@ -421,6 +422,8 @@ public class Config {
 
 	/** Bozuk/elle düzenlenmiş değerlerden oyunun çökmesini engeller. */
 	private void sanitize() {
+		accentColor &= 0xFFFFFF;
+		Hud.ACCENT = accentColor;
 		if (hudScale == null) {
 			hudScale = new java.util.HashMap<>();
 		}

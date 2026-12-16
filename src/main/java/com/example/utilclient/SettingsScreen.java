@@ -109,7 +109,7 @@ public class SettingsScreen extends Screen {
 			case "Client Ağı":
 				return "Diğer";
 			default:
-				return MiniHud.isLabel(n) ? "HUD" : "Diğer";
+				return MiniHud.isHidden(n) ? "Hile" : MiniHud.isLabel(n) ? "HUD" : "Diğer";
 		}
 	}
 

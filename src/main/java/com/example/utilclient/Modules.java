@@ -966,6 +966,16 @@ public final class Modules {
 
 		list.add(new Module("Menü Görünümü", "Bu ayar menüsünün şeffaflığı, logosu ve ana menü görünümü.",
 			() -> true, v -> { })
+			.add(new ColorSetting("Tema rengi", () -> Config.get().accentColor, v -> {
+				Config.get().accentColor = v & 0xFFFFFF;
+				Hud.ACCENT = v & 0xFFFFFF;
+				Config.markDirty();
+			}))
+			.add(button("Tema rengini sıfırla", () -> {
+				Config.get().accentColor = 0xFF8C1A;
+				Hud.ACCENT = 0xFF8C1A;
+				Config.markDirty();
+			}))
 			.add(bool("Logo", () -> Config.get().menuLogo, v -> Config.get().menuLogo = v))
 			.add(bool("Ana menü arka planı", () -> Config.get().titleCustom, v -> Config.get().titleCustom = v))
 			.add(bool("Arka plan bulanık", () -> Config.get().menuBlur, v -> Config.get().menuBlur = v))

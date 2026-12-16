@@ -15,7 +15,8 @@ import java.util.List;
 
 /** Ekrandaki tüm HUD modülleri: bilgi paneli, CPS, keystrokes, zırh durumu. */
 public final class Hud {
-	public static final int ACCENT = 0xFF8C1A;
+	/** Tema (vurgu) rengi; Config.accentColor ile değiştirilir. */
+	public static int ACCENT = 0xFF8C1A;
 
 	private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
 
