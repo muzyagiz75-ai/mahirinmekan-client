@@ -665,6 +665,9 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	@Override
 	public boolean onCommand(CommandSender sender, Command cmd, String label, String[] a) {
 		String c = cmd.getName().toLowerCase(Locale.ROOT);
+		if (c.equals("mekanadmin")) {
+			return admin(sender, a);
+		}
 		if (c.equals("paraver")) {
 			if (a.length < 2) {
 				msg(sender, "&eKullanım: /paraver <oyuncu> <miktar>");
@@ -796,6 +799,202 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			}
 		}
 		return true;
+	}
+
+	// ---- Yönetici komutları ----
+	private void adminHelp(CommandSender s) {
+		msg(s, "&6Yönetici komutları (/mekanadmin):");
+		msg(s, "&e ver|al|ayarla <oyuncu> <miktar> &7- para ver / al / ayarla");
+		msg(s, "&e hepsinever <miktar> &7- çevrimiçi herkese para");
+		msg(s, "&e bak <oyuncu> &7- bakiye ve aktif yetenekler");
+		msg(s, "&e yetenek ver <oyuncu> <yetenek> [dk] &7- yetenek ver");
+		msg(s, "&e yetenek al <oyuncu> <yetenek> &7- tek yeteneği al");
+		msg(s, "&e yetenek sifirla <oyuncu> &7- tüm yetenekleri sıfırla");
+		msg(s, "&e fiyatsifirla <oyuncu> &7- artan fiyatları sıfırla");
+		msg(s, "&e sifirla <oyuncu> &7- para + yetenek + fiyat hepsi sıfır");
+		msg(s, "&e yenile &7- config.yml'yi yeniden yükle");
+		msg(s, "&7Yetenekler: &f" + String.join(", ", PERKS.keySet()));
+	}
+
+	private OfflinePlayer target(String name) {
+		Player on = getServer().getPlayerExact(name);
+		if (on != null) {
+			return on;
+		}
+		OfflinePlayer off = getServer().getOfflinePlayer(name);
+		return off.hasPlayedBefore() ? off : null;
+	}
+
+	private void clearPerk(OfflinePlayer t, String perk) {
+		data.set("perks." + t.getUniqueId() + "." + perk, null);
+		Player on = t.getPlayer();
+		if (on != null) {
+			remove(on, perk);
+		}
+	}
+
+	private boolean admin(CommandSender sender, String[] a) {
+		if (!sender.hasPermission("mekan.admin")) {
+			msg(sender, "&cBunun için yetkin yok.");
+			return true;
+		}
+		if (a.length == 0) {
+			adminHelp(sender);
+			return true;
+		}
+		String sub = a[0].toLowerCase(Locale.ROOT);
+		switch (sub) {
+			case "yenile" -> {
+				reloadConfig();
+				msg(sender, "&aconfig.yml yeniden yüklendi.");
+			}
+			case "hepsinever" -> {
+				long n = a.length > 1 ? parse(a[1]) : 0;
+				if (n <= 0) {
+					msg(sender, "&eKullanım: /mekanadmin hepsinever <miktar>");
+					return true;
+				}
+				for (Player pl : Bukkit.getOnlinePlayers()) {
+					setBalance(pl.getUniqueId(), balance(pl.getUniqueId()) + n);
+					msg(pl, "&a+" + n + " Mekan Parası aldın.");
+				}
+				save();
+				msg(sender, "&aÇevrimiçi herkese &f" + n + " &averildi.");
+			}
+			case "ver", "al", "ayarla" -> {
+				if (a.length < 3) {
+					msg(sender, "&eKullanım: /mekanadmin " + sub + " <oyuncu> <miktar>");
+					return true;
+				}
+				OfflinePlayer t = target(a[1]);
+				long n = parse(a[2]);
+				if (t == null || n < 0 || (n == 0 && !sub.equals("ayarla"))) {
+					msg(sender, "&cOyuncu bulunamadı ya da miktar geçersiz.");
+					return true;
+				}
+				UUID u = t.getUniqueId();
+				long now = balance(u);
+				long nv = sub.equals("ver") ? now + n : sub.equals("al") ? Math.max(0L, now - n) : n;
+				setBalance(u, nv);
+				save();
+				msg(sender, "&a" + a[1] + " yeni bakiye: &f" + nv);
+				if (t.getPlayer() != null) {
+					msg(t.getPlayer(), "&7Bakiyen güncellendi: &6" + nv + " Mekan Parası");
+				}
+			}
+			case "bak" -> {
+				OfflinePlayer t = a.length > 1 ? target(a[1]) : null;
+				if (t == null) {
+					msg(sender, "&eKullanım: /mekanadmin bak <oyuncu>");
+					return true;
+				}
+				UUID u = t.getUniqueId();
+				msg(sender, "&6" + a[1] + " &7bakiye: &f" + balance(u));
+				boolean any = false;
+				for (String perk : PERKS.keySet()) {
+					if (active(u, perk)) {
+						any = true;
+						msg(sender, " &7- " + color(getConfig().getString("perks." + perk + ".name", perk))
+							+ "&7: &f" + fmt(expiry(u, perk) - System.currentTimeMillis()));
+					}
+				}
+				if (!any) {
+					msg(sender, " &7Aktif yetenek yok.");
+				}
+			}
+			case "yetenek" -> {
+				if (a.length < 3) {
+					msg(sender, "&eKullanım: /mekanadmin yetenek ver|al|sifirla <oyuncu> [yetenek] [dk]");
+					return true;
+				}
+				String op = a[1].toLowerCase(Locale.ROOT);
+				OfflinePlayer t = target(a[2]);
+				if (t == null) {
+					msg(sender, "&cOyuncu bulunamadı.");
+					return true;
+				}
+				UUID u = t.getUniqueId();
+				if (op.equals("sifirla")) {
+					for (String perk : PERKS.keySet()) {
+						clearPerk(t, perk);
+					}
+					save();
+					msg(sender, "&a" + a[2] + " oyuncusunun tüm yetenekleri sıfırlandı.");
+					return true;
+				}
+				String perk = a.length > 3 ? a[3].toLowerCase(Locale.ROOT) : "";
+				if (!PERKS.containsKey(perk)) {
+					msg(sender, "&cGeçersiz yetenek. Seçenekler: &f" + String.join(", ", PERKS.keySet()));
+					return true;
+				}
+				if (op.equals("al")) {
+					clearPerk(t, perk);
+					save();
+					msg(sender, "&a" + perk + " alındı.");
+				} else if (op.equals("ver")) {
+					int min = a.length > 4 ? (int) Math.max(1L, Math.min(100000L, parse(a[4])))
+						: getConfig().getInt("perks." + perk + ".minutes", 5);
+					long base = Math.max(System.currentTimeMillis(), expiry(u, perk));
+					data.set("perks." + u + "." + perk, base + min * 60_000L);
+					save();
+					if (t.getPlayer() != null) {
+						apply(t.getPlayer(), perk);
+						msg(t.getPlayer(), "&aYönetici sana yetenek verdi: " + color(getConfig().getString("perks." + perk + ".name", perk))
+							+ " &7(" + min + " dk)");
+					}
+					msg(sender, "&a" + a[2] + " oyuncusuna " + perk + " verildi (" + min + " dk).");
+				} else {
+					msg(sender, "&eKullanım: /mekanadmin yetenek ver|al|sifirla <oyuncu> [yetenek] [dk]");
+				}
+			}
+			case "fiyatsifirla", "sifirla" -> {
+				OfflinePlayer t = a.length > 1 ? target(a[1]) : null;
+				if (t == null) {
+					msg(sender, "&eKullanım: /mekanadmin " + sub + " <oyuncu>");
+					return true;
+				}
+				UUID u = t.getUniqueId();
+				data.set("buys." + u, null);
+				if (sub.equals("sifirla")) {
+					for (String perk : PERKS.keySet()) {
+						clearPerk(t, perk);
+					}
+					setBalance(u, getConfig().getLong("start-balance", 250L));
+				}
+				save();
+				msg(sender, "&a" + a[1] + (sub.equals("sifirla") ? " tamamen sıfırlandı." : " fiyatları sıfırlandı."));
+			}
+			default -> adminHelp(sender);
+		}
+		return true;
+	}
+
+	@Override
+	public List<String> onTabComplete(CommandSender sender, Command cmd, String label, String[] a) {
+		List<String> out = new ArrayList<>();
+		if (!cmd.getName().equalsIgnoreCase("mekanadmin") || !sender.hasPermission("mekan.admin")) {
+			return out;
+		}
+		List<String> opts = new ArrayList<>();
+		if (a.length == 1) {
+			opts.addAll(List.of("ver", "al", "ayarla", "hepsinever", "bak", "yetenek", "fiyatsifirla", "sifirla", "yenile"));
+		} else if (a.length == 2 && a[0].equalsIgnoreCase("yetenek")) {
+			opts.addAll(List.of("ver", "al", "sifirla"));
+		} else if (a.length == 4 && a[0].equalsIgnoreCase("yetenek")) {
+			opts.addAll(PERKS.keySet());
+		} else if ((a.length == 2 && !a[0].equalsIgnoreCase("hepsinever") && !a[0].equalsIgnoreCase("yenile"))
+			|| (a.length == 3 && a[0].equalsIgnoreCase("yetenek"))) {
+			for (Player pl : Bukkit.getOnlinePlayers()) {
+				opts.add(pl.getName());
+			}
+		}
+		String last = a[a.length - 1].toLowerCase(Locale.ROOT);
+		for (String o : opts) {
+			if (o.toLowerCase(Locale.ROOT).startsWith(last)) {
+				out.add(o);
+			}
+		}
+		return out;
 	}
 
 	private static long parse(String s) {

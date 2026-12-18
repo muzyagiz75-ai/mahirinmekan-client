@@ -25,6 +25,11 @@ commands:
     description: (Yetkili) Bir oyuncuya para verir.
     usage: /paraver <oyuncu> <miktar>
     permission: mekan.admin
+  mekanadmin:
+    description: (Yetkili) Para ver/al/ayarla, yetenek ver/al, sıfırlama.
+    aliases: [madmin]
+    usage: /mekanadmin
+    permission: mekan.admin
   yeteneklerim:
     description: Aktif yeteneklerini ve kalan sürelerini gösterir.
     aliases: [perklerim]
