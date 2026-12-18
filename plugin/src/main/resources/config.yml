@@ -1,0 +1,8 @@
+# Mahir'in Mekan plugin ayarları
+teleport-delay-seconds: 3     # Işınlanmadan önce bekleme (hareket edersen iptal olur). 0 = anında
+tpa-expire-seconds: 60        # tpa isteğinin geçerlilik süresi
+max-homes: 3                  # Oyuncu başına en fazla home sayısı
+rtp-radius: 3000              # /rtp için dünya merkezinden en uzak mesafe
+rtp-cooldown-seconds: 60      # /rtp tekrar kullanma süresi
+join-message: "&a+ &f%player% &7sunucuya katıldı"
+quit-message: "&c- &f%player% &7sunucudan ayrıldı"

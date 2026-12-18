@@ -1,0 +1,37 @@
+name: MahirinMekan
+version: '${version}'
+main: com.mahirinmekan.plugin.MahirinMekan
+api-version: '1.21'
+author: Mahir
+description: Mahir'in Mekan sunucu araçları (home, tpa, back, rtp, spawn, ölüm noktası).
+commands:
+  sethome:
+    description: Bulunduğun yeri home olarak kaydeder.
+    usage: /sethome [isim]
+  home:
+    description: Home noktana ışınlanır.
+    usage: /home [isim]
+  delhome:
+    description: Home noktanı siler.
+    usage: /delhome <isim>
+  homes:
+    description: Home noktalarını listeler.
+    usage: /homes
+  tpa:
+    description: Bir oyuncuya ışınlanma isteği gönderir.
+    usage: /tpa <oyuncu>
+  tpaccept:
+    description: Gelen ışınlanma isteğini kabul eder.
+    usage: /tpaccept
+  tpdeny:
+    description: Gelen ışınlanma isteğini reddeder.
+    usage: /tpdeny
+  back:
+    description: Son ölüm noktana ya da önceki konumuna döner.
+    usage: /back
+  spawn:
+    description: Dünyanın doğma noktasına ışınlanır.
+    usage: /spawn
+  rtp:
+    description: Rastgele bir yere ışınlanır.
+    usage: /rtp
