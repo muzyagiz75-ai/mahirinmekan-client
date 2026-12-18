@@ -5,6 +5,10 @@ api-version: '1.21'
 author: Mahir
 description: Mahir'in Mekan mağazası. Para kazan, X-Ray gibi yetenekleri satın al.
 commands:
+  menu:
+    description: Ana menüyü açar (mağaza, baltop, fiyatlar...).
+    aliases: [mekan, hub]
+    usage: /menu
   magaza:
     description: Yetenek mağazasını açar.
     aliases: [market, shop]

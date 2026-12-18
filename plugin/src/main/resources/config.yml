@@ -51,6 +51,8 @@ sell:
 # Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
 # Her satın alım fiyatı artırır: price * (1 + price-step * son satın alım sayısı). Sayı 10 dakikada bir 1 azalır.
 price-step: 0.25
+# Reach: normal menzile eklenen blok (varsayılan 3 + bonus)
+reach-bonus: 2.5
 perks:
   xray:
     name: "&bX-Ray (Maden Görüşü)"
@@ -58,10 +60,6 @@ perks:
     minutes: 5
     radius: 12
     max-ores: 150
-  nightvision:
-    name: "&eGece Görüşü"
-    price: 400
-    minutes: 10
   speed:
     name: "&aHız"
     price: 600
@@ -74,3 +72,27 @@ perks:
     name: "&dFly (Uçuş)"
     price: 3000
     minutes: 5
+  reach:
+    name: "&cReach (Uzun Menzil)"
+    price: 1800
+    minutes: 5
+  jump:
+    name: "&aSüper Zıplama"
+    price: 500
+    minutes: 10
+  strength:
+    name: "&4Güç"
+    price: 1500
+    minutes: 5
+  resist:
+    name: "&9Direnç"
+    price: 1200
+    minutes: 5
+  nofall:
+    name: "&fDüşme Hasarı Yok"
+    price: 700
+    minutes: 10
+  magnet:
+    name: "&7Mıknatıs (Eşya Çeker)"
+    price: 900
+    minutes: 10

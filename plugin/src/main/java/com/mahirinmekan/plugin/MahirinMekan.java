@@ -6,7 +6,11 @@ import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -19,6 +23,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
@@ -58,10 +65,42 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 
 	static {
 		PERKS.put("xray", Material.DIAMOND);
-		PERKS.put("nightvision", Material.GOLDEN_CARROT);
+		PERKS.put("reach", Material.STICK);
+		PERKS.put("fly", Material.FEATHER);
 		PERKS.put("speed", Material.SUGAR);
 		PERKS.put("haste", Material.GOLDEN_PICKAXE);
-		PERKS.put("fly", Material.FEATHER);
+		PERKS.put("jump", Material.RABBIT_FOOT);
+		PERKS.put("strength", Material.IRON_SWORD);
+		PERKS.put("resist", Material.SHIELD);
+		PERKS.put("nofall", Material.SLIME_BALL);
+		PERKS.put("magnet", Material.IRON_INGOT);
+	}
+
+	/** İksir etkisi olan yetenekler: id -> (etki, seviye). */
+	private static final Map<String, PotionEffectType> EFFECTS = new LinkedHashMap<>();
+	private static final Map<String, Integer> AMPS = new HashMap<>();
+
+	static {
+		EFFECTS.put("speed", PotionEffectType.SPEED);
+		AMPS.put("speed", 1);
+		EFFECTS.put("haste", PotionEffectType.HASTE);
+		AMPS.put("haste", 1);
+		EFFECTS.put("jump", PotionEffectType.JUMP_BOOST);
+		AMPS.put("jump", 2);
+		EFFECTS.put("strength", PotionEffectType.STRENGTH);
+		AMPS.put("strength", 1);
+		EFFECTS.put("resist", PotionEffectType.RESISTANCE);
+		AMPS.put("resist", 1);
+	}
+
+	/** Mağaza yuvaları (45'lik envanter). */
+	private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21};
+
+	private static final class MenuHolder implements InventoryHolder {
+		@Override
+		public Inventory getInventory() {
+			return null;
+		}
 	}
 
 	private static final class ShopHolder implements InventoryHolder {
@@ -94,6 +133,9 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	public void onDisable() {
 		for (UUID id : new ArrayList<>(glow.keySet())) {
 			clearGlow(id);
+		}
+		for (Player pl : Bukkit.getOnlinePlayers()) {
+			setReach(pl, false);
 		}
 		save();
 	}
@@ -214,8 +256,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 
 	// ---- Mağaza ----
 	private void openShop(Player p) {
-		Inventory inv = Bukkit.createInventory(new ShopHolder(), 27, color("&6Mahir'in Mekan Mağazası"));
-		int slot = 11;
+		Inventory inv = Bukkit.createInventory(new ShopHolder(), 45, color("&6Mahir'in Mekan Mağazası"));
+		int si = 0;
 		for (Map.Entry<String, Material> en : PERKS.entrySet()) {
 			String id = en.getKey();
 			ConfigurationSection cs = getConfig().getConfigurationSection("perks." + id);
@@ -239,15 +281,75 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			lore.add(color("&eSatın almak için tıkla"));
 			meta.setLore(lore);
 			it.setItemMeta(meta);
-			inv.setItem(slot++, it);
+			if (si < SLOTS.length) {
+				inv.setItem(SLOTS[si++], it);
+			}
 		}
 		ItemStack info = new ItemStack(Material.GOLD_INGOT);
 		ItemMeta im = info.getItemMeta();
 		im.setDisplayName(color("&6Bakiyen: &f" + balance(p.getUniqueId())));
 		im.setLore(List.of(color("&7Maden kırarak ve canavar"), color("&7öldürerek para kazanırsın.")));
 		info.setItemMeta(im);
-		inv.setItem(22, info);
+		inv.setItem(40, info);
+		ItemStack back = new ItemStack(Material.ARROW);
+		ItemMeta bm = back.getItemMeta();
+		bm.setDisplayName(color("&eAna Menü"));
+		back.setItemMeta(bm);
+		inv.setItem(44, back);
 		p.openInventory(inv);
+	}
+
+	// ---- Ana menü (DonutSMP tarzı) ----
+	private ItemStack menuItem(Material m, String name, String... lore) {
+		ItemStack it = new ItemStack(m);
+		ItemMeta meta = it.getItemMeta();
+		meta.setDisplayName(color(name));
+		List<String> l = new ArrayList<>();
+		for (String x : lore) {
+			l.add(color(x));
+		}
+		meta.setLore(l);
+		it.setItemMeta(meta);
+		return it;
+	}
+
+	private void openMenu(Player p) {
+		Inventory inv = Bukkit.createInventory(new MenuHolder(), 27, color("&6&lMahir'in Mekan"));
+		inv.setItem(10, menuItem(Material.EMERALD, "&aMağaza", "&7X-Ray, Reach, Fly ve daha fazlası", "", "&e/magaza"));
+		inv.setItem(11, menuItem(Material.GOLD_INGOT, "&6Bakiyem", "&7Mekan Parası: &f" + balance(p.getUniqueId()), "", "&e/para"));
+		inv.setItem(12, menuItem(Material.NETHER_STAR, "&bEn Zenginler", "&7İlk 10 oyuncu", "", "&e/baltop"));
+		inv.setItem(13, menuItem(Material.BOOK, "&dFiyatlar", "&7Neyin kaç para ettiği", "", "&e/fiyatlar"));
+		inv.setItem(14, menuItem(Material.CHEST, "&eHepsini Sat", "&7Elindeki eşyanın hepsini satar", "", "&e/sat hepsi"));
+		inv.setItem(15, menuItem(Material.ENDER_EYE, "&5Yeteneklerim", "&7Aktif yetenekler ve süreler", "", "&e/yeteneklerim"));
+		inv.setItem(16, menuItem(Material.PAPER, "&fPara Gönder", "&7Sohbette yaz:", "&e/pay <oyuncu> <miktar>"));
+		p.openInventory(inv);
+	}
+
+	@EventHandler
+	public void onMenuClick(InventoryClickEvent e) {
+		if (!(e.getView().getTopInventory().getHolder() instanceof MenuHolder)) {
+			return;
+		}
+		e.setCancelled(true);
+		if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != e.getView().getTopInventory()) {
+			return;
+		}
+		String cmd = switch (e.getSlot()) {
+			case 10 -> "magaza";
+			case 11 -> "para";
+			case 12 -> "baltop";
+			case 13 -> "fiyatlar";
+			case 14 -> "sat hepsi";
+			case 15 -> "yeteneklerim";
+			default -> null;
+		};
+		if (cmd == null) {
+			return;
+		}
+		if (!cmd.equals("magaza")) {
+			p.closeInventory();
+		}
+		p.performCommand(cmd);
 	}
 
 	@EventHandler
@@ -259,7 +361,16 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != e.getView().getTopInventory()) {
 			return;
 		}
-		int idx = e.getSlot() - 11;
+		if (e.getSlot() == 44) {
+			openMenu(p);
+			return;
+		}
+		int idx = -1;
+		for (int i = 0; i < SLOTS.length; i++) {
+			if (SLOTS[i] == e.getSlot()) {
+				idx = i;
+			}
+		}
 		if (idx < 0 || idx >= PERKS.size()) {
 			return;
 		}
@@ -299,20 +410,40 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		}
 		int ticks = (int) Math.min(Integer.MAX_VALUE, left / 50L);
 		switch (id) {
-			case "nightvision" -> p.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, ticks, 0, false, false, true));
-			case "speed" -> p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, ticks, 1, false, false, true));
-			case "haste" -> p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, ticks, 1, false, false, true));
 			case "fly" -> p.setAllowFlight(true);
+			case "reach" -> setReach(p, true);
 			default -> {
+				PotionEffectType t = EFFECTS.get(id);
+				if (t != null) {
+					p.addPotionEffect(new PotionEffect(t, ticks, AMPS.getOrDefault(id, 0), false, false, true));
+				}
 			}
 		}
 	}
 
+	private void setReach(Player p, boolean on) {
+		NamespacedKey key = new NamespacedKey(this, "reach");
+		double bonus = getConfig().getDouble("reach-bonus", 2.5);
+		for (Attribute at : new Attribute[] {Attribute.ENTITY_INTERACTION_RANGE, Attribute.BLOCK_INTERACTION_RANGE}) {
+			AttributeInstance ai = p.getAttribute(at);
+			if (ai == null) {
+				continue;
+			}
+			ai.removeModifier(key);
+			if (on) {
+				ai.addModifier(new AttributeModifier(key, bonus, AttributeModifier.Operation.ADD_NUMBER));
+			}
+		}
+	}
+
+	private boolean hasReach(Player p) {
+		AttributeInstance ai = p.getAttribute(Attribute.ENTITY_INTERACTION_RANGE);
+		return ai != null && ai.getModifier(new NamespacedKey(this, "reach")) != null;
+	}
+
 	private void remove(Player p, String id) {
 		switch (id) {
-			case "nightvision" -> p.removePotionEffect(PotionEffectType.NIGHT_VISION);
-			case "speed" -> p.removePotionEffect(PotionEffectType.SPEED);
-			case "haste" -> p.removePotionEffect(PotionEffectType.HASTE);
+			case "reach" -> setReach(p, false);
 			case "fly" -> {
 				if (p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE) {
 					boolean air = p.isFlying() || !p.isOnGround();
@@ -326,6 +457,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			}
 			case "xray" -> clearGlow(p.getUniqueId());
 			default -> {
+				PotionEffectType t = EFFECTS.get(id);
+				if (t != null) {
+					p.removePotionEffect(t);
+				}
 			}
 		}
 	}
@@ -333,6 +468,9 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	@EventHandler
 	public void onJoin(PlayerJoinEvent e) {
 		Player p = e.getPlayer();
+		if (!active(p.getUniqueId(), "reach")) {
+			setReach(p, false);
+		}
 		for (String id : PERKS.keySet()) {
 			if (active(p.getUniqueId(), id)) {
 				apply(p, id);
@@ -371,7 +509,15 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	@EventHandler
 	public void onQuit(PlayerQuitEvent e) {
 		clearGlow(e.getPlayer().getUniqueId());
+		setReach(e.getPlayer(), false);
 		save();
+	}
+
+	@EventHandler
+	public void onFall(EntityDamageEvent e) {
+		if (e.getCause() == EntityDamageEvent.DamageCause.FALL && e.getEntity() instanceof Player p && active(p.getUniqueId(), "nofall")) {
+			e.setCancelled(true);
+		}
 	}
 
 	private void everySecond() {
@@ -387,14 +533,21 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 					data.set("perks." + u + "." + id, null);
 					remove(p, id);
 					msg(p, "&7Yeteneğin süresi bitti: " + color(getConfig().getString("perks." + id + ".name", id)));
-				} else if (!id.equals("xray") && !id.equals("fly")) {
-					PotionEffectType t = id.equals("nightvision") ? PotionEffectType.NIGHT_VISION
-						: id.equals("speed") ? PotionEffectType.SPEED : PotionEffectType.HASTE;
-					if (!p.hasPotionEffect(t)) {
+				} else if (EFFECTS.containsKey(id)) {
+					if (!p.hasPotionEffect(EFFECTS.get(id))) {
 						apply(p, id);
 					}
 				} else if (id.equals("fly") && !p.getAllowFlight()) {
 					apply(p, id);
+				} else if (id.equals("reach") && !hasReach(p)) {
+					apply(p, id);
+				} else if (id.equals("magnet")) {
+					Location pl = p.getLocation();
+					for (Entity en : p.getNearbyEntities(7, 4, 7)) {
+						if (en instanceof Item item && item.getPickupDelay() <= 0) {
+							item.teleport(pl);
+						}
+					}
 				}
 			}
 			if (active(u, "xray")) {
@@ -536,6 +689,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		UUID id = p.getUniqueId();
 		switch (c) {
 			case "magaza" -> openShop(p);
+			case "menu" -> openMenu(p);
 			case "para" -> msg(p, "&7Bakiyen: &6" + balance(id) + " Mekan Parası");
 			case "pay" -> {
 				if (a.length < 2) {
@@ -634,7 +788,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 					}
 				}
 				if (!any) {
-					msg(p, "&7Aktif yeteneğin yok. &e/magaza &7ile satın al.");
+					msg(p, "&7Aktif yeteneğin yok. &e/menu &7veya &e/magaza &7ile satın al.");
 				}
 			}
 			default -> {
