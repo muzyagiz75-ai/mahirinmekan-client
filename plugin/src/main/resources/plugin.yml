@@ -3,35 +3,29 @@ version: '${version}'
 main: com.mahirinmekan.plugin.MahirinMekan
 api-version: '1.21'
 author: Mahir
-description: Mahir'in Mekan sunucu araçları (home, tpa, back, rtp, spawn, ölüm noktası).
+description: Mahir'in Mekan mağazası. Para kazan, X-Ray gibi yetenekleri satın al.
 commands:
-  sethome:
-    description: Bulunduğun yeri home olarak kaydeder.
-    usage: /sethome [isim]
-  home:
-    description: Home noktana ışınlanır.
-    usage: /home [isim]
-  delhome:
-    description: Home noktanı siler.
-    usage: /delhome <isim>
-  homes:
-    description: Home noktalarını listeler.
-    usage: /homes
-  tpa:
-    description: Bir oyuncuya ışınlanma isteği gönderir.
-    usage: /tpa <oyuncu>
-  tpaccept:
-    description: Gelen ışınlanma isteğini kabul eder.
-    usage: /tpaccept
-  tpdeny:
-    description: Gelen ışınlanma isteğini reddeder.
-    usage: /tpdeny
-  back:
-    description: Son ölüm noktana ya da önceki konumuna döner.
-    usage: /back
-  spawn:
-    description: Dünyanın doğma noktasına ışınlanır.
-    usage: /spawn
-  rtp:
-    description: Rastgele bir yere ışınlanır.
-    usage: /rtp
+  magaza:
+    description: Yetenek mağazasını açar.
+    aliases: [market, shop]
+    usage: /magaza
+  para:
+    description: Bakiyeni gösterir.
+    aliases: [bakiye, bal]
+    usage: /para
+  pay:
+    description: Başka bir oyuncuya para gönderir.
+    aliases: [paragonder]
+    usage: /pay <oyuncu> <miktar>
+  paraver:
+    description: (Yetkili) Bir oyuncuya para verir.
+    usage: /paraver <oyuncu> <miktar>
+    permission: mekan.admin
+  yeteneklerim:
+    description: Aktif yeteneklerini ve kalan sürelerini gösterir.
+    aliases: [perklerim]
+    usage: /yeteneklerim
+permissions:
+  mekan.admin:
+    description: Para verme ve yönetim komutları.
+    default: op

@@ -1,8 +1,41 @@
-# Mahir'in Mekan plugin ayarları
-teleport-delay-seconds: 3     # Işınlanmadan önce bekleme (hareket edersen iptal olur). 0 = anında
-tpa-expire-seconds: 60        # tpa isteğinin geçerlilik süresi
-max-homes: 3                  # Oyuncu başına en fazla home sayısı
-rtp-radius: 3000              # /rtp için dünya merkezinden en uzak mesafe
-rtp-cooldown-seconds: 60      # /rtp tekrar kullanma süresi
-join-message: "&a+ &f%player% &7sunucuya katıldı"
-quit-message: "&c- &f%player% &7sunucudan ayrıldı"
+# Mahir'in Mekan mağaza ayarları
+
+start-balance: 100          # İlk girişte verilen para
+
+earn:
+  ore-default: 5            # Maden (cevher) kırınca kazanılan para
+  ore:                      # Belirli madenler için özel değer (Material adı)
+    DIAMOND_ORE: 25
+    DEEPSLATE_DIAMOND_ORE: 25
+    EMERALD_ORE: 20
+    DEEPSLATE_EMERALD_ORE: 20
+    ANCIENT_DEBRIS: 40
+    GOLD_ORE: 10
+    DEEPSLATE_GOLD_ORE: 10
+  mob: 2                    # Düşman canlı (Monster) öldürünce kazanılan para
+  survival-only: true       # Sadece Survival modunda kazan
+
+# Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
+perks:
+  xray:
+    name: "&bX-Ray (Maden Görüşü)"
+    price: 500
+    minutes: 5
+    radius: 12              # Kaç blok çevredeki madenler duvarın ardından parlar
+    max-ores: 150           # Aynı anda gösterilecek en fazla maden
+  nightvision:
+    name: "&eGece Görüşü"
+    price: 100
+    minutes: 10
+  speed:
+    name: "&aHız"
+    price: 150
+    minutes: 10
+  haste:
+    name: "&6Hızlı Kazma"
+    price: 200
+    minutes: 10
+  fly:
+    name: "&dUçuş"
+    price: 600
+    minutes: 5
