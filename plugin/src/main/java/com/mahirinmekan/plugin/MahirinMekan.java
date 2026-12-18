@@ -716,6 +716,12 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				msg(t, "&a" + p.getName() + " sana &f" + n + " &aMekan Parası gönderdi.");
 			}
 			case "fiyatlar" -> {
+				if (a.length > 0) {
+					Material q = Material.matchMaterial(a[0]);
+					long pr = q == null ? -1L : sellPrice(q);
+					msg(p, pr < 0 ? "&cBu eşya satılamıyor." : "&f" + q.name().toLowerCase(Locale.ROOT).replace('_', ' ') + " &7tanesi: &6" + pr);
+					return true;
+				}
 				ConfigurationSection sec = getConfig().getConfigurationSection("sell");
 				if (sec == null) {
 					msg(p, "&7Satış listesi boş.");
@@ -726,6 +732,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 					l.add("&f" + k.toLowerCase(Locale.ROOT).replace('_', ' ') + " &6" + sec.getLong(k));
 				}
 				msg(p, "&7Satış fiyatları (tanesi): " + String.join("&7, ", l));
+				if (getConfig().getBoolean("sell-all-blocks", true)) {
+					msg(p, "&7Listede olmayan &etüm bloklar&7 da satılır (en az &6" + getConfig().getLong("block-default", 1L)
+						+ "&7). Tek eşya için: &e/fiyatlar <eşya>");
+				}
 			}
 			case "sat" -> {
 				ItemStack hand = p.getInventory().getItemInMainHand();
@@ -733,7 +743,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 					msg(p, "&cElinde eşya yok.");
 					return true;
 				}
-				long unit = getConfig().getLong("sell." + hand.getType().name(), -1L);
+				long unit = sellPrice(hand.getType());
 				if (unit < 0) {
 					msg(p, "&cBu eşya satılamıyor. &7/fiyatlar ile bak.");
 					return true;
@@ -995,6 +1005,32 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			}
 		}
 		return out;
+	}
+
+	private static final Set<String> NO_SELL = Set.of("BEDROCK", "BARRIER", "SPAWNER", "TRIAL_SPAWNER", "VAULT", "LIGHT",
+		"STRUCTURE_BLOCK", "STRUCTURE_VOID", "JIGSAW", "COMMAND_BLOCK", "CHAIN_COMMAND_BLOCK", "REPEATING_COMMAND_BLOCK",
+		"REINFORCED_DEEPSLATE", "END_PORTAL_FRAME", "DEBUG_STICK", "FARMLAND", "DIRT_PATH", "PETRIFIED_OAK_SLAB",
+		"TEST_BLOCK", "TEST_INSTANCE_BLOCK");
+
+	/** Satış fiyatı: önce sell listesi, sonra block-patterns, sonra block-default. Satılamıyorsa -1. */
+	private long sellPrice(Material m) {
+		long exact = getConfig().getLong("sell." + m.name(), -1L);
+		if (exact >= 0) {
+			return exact;
+		}
+		if (!getConfig().getBoolean("sell-all-blocks", true) || m.isAir() || !m.isBlock() || !m.isItem()
+			|| m.name().startsWith("LEGACY_") || NO_SELL.contains(m.name())) {
+			return -1L;
+		}
+		ConfigurationSection pat = getConfig().getConfigurationSection("block-patterns");
+		if (pat != null) {
+			for (String k : pat.getKeys(false)) {
+				if (m.name().contains(k)) {
+					return pat.getLong(k);
+				}
+			}
+		}
+		return getConfig().getLong("block-default", 1L);
 	}
 
 	private static long parse(String s) {

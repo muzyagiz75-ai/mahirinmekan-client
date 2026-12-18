@@ -47,6 +47,49 @@ sell:
   EMERALD: 30
   NETHERITE_SCRAP: 120
   NETHERITE_INGOT: 600
+  # Depolama blokları (9 parçanın değeri)
+  COAL_BLOCK: 9
+  RAW_COPPER_BLOCK: 9
+  COPPER_BLOCK: 9
+  RAW_IRON_BLOCK: 27
+  IRON_BLOCK: 36
+  RAW_GOLD_BLOCK: 45
+  GOLD_BLOCK: 63
+  LAPIS_BLOCK: 9
+  REDSTONE_BLOCK: 9
+  DIAMOND_BLOCK: 360
+  EMERALD_BLOCK: 270
+
+# Tüm bloklar satılabilsin: listede (sell) olmayan her blok block-patterns'e göre, o da yoksa block-default fiyatından satılır.
+sell-all-blocks: true
+block-default: 1
+# İsmi bu yazıyı İÇEREN bloklar bu fiyattan satılır (üstten alta ilk eşleşen). Kapatmak için sell-all-blocks: false
+block-patterns:
+  NETHERITE_BLOCK: 5400
+  DIAMOND_ORE: 45
+  EMERALD_ORE: 35
+  GOLD_ORE: 7
+  IRON_ORE: 4
+  COPPER_ORE: 2
+  COAL_ORE: 2
+  LAPIS_ORE: 5
+  REDSTONE_ORE: 3
+  QUARTZ: 2
+  ANCIENT_DEBRIS: 60
+  BEACON: 800
+  ENCHANTING_TABLE: 120
+  ENDER_CHEST: 60
+  OBSIDIAN: 8
+  SHULKER_BOX: 60
+  _LOG: 2
+  _WOOD: 2
+  _STEM: 2
+  _HYPHAE: 2
+  GLOWSTONE: 3
+  PRISMARINE: 2
+  AMETHYST: 3
+  SEA_LANTERN: 4
+  END_STONE: 1
 
 # Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
 # Her satın alım fiyatı artırır: price * (1 + price-step * son satın alım sayısı). Sayı 10 dakikada bir 1 azalır.
