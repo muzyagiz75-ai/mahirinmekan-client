@@ -98,6 +98,7 @@ block-patterns:
   ELYTRA: 500
   DRAGON_EGG: 1000
   HEART_OF_THE_SEA: 200
+  GOLDEN_APPLE: 40
   NETHERITE_: 700
   DIAMOND_: 60
   GOLDEN_: 10
@@ -107,7 +108,6 @@ block-patterns:
   GHAST_TEAR: 15
   SHULKER_SHELL: 40
   TRIDENT: 150
-  GOLDEN_APPLE: 40
 
 # Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
 # Her satın alım fiyatı artırır: price * (1 + price-step * son satın alım sayısı). Sayı 10 dakikada bir 1 azalır.
