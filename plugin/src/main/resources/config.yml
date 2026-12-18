@@ -71,6 +71,6 @@ perks:
     price: 800
     minutes: 10
   fly:
-    name: "&dUçuş"
+    name: "&dFly (Uçuş)"
     price: 3000
     minutes: 5
