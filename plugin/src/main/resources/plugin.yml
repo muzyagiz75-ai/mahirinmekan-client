@@ -25,6 +25,17 @@ commands:
     description: Aktif yeteneklerini ve kalan sürelerini gösterir.
     aliases: [perklerim]
     usage: /yeteneklerim
+  sat:
+    description: Elindeki eşyayı satar. /sat hepsi = envanterdeki aynı eşyaların hepsi.
+    aliases: [sell]
+    usage: /sat [hepsi]
+  fiyatlar:
+    description: Satış fiyatlarını listeler.
+    usage: /fiyatlar
+  baltop:
+    description: En zengin 10 oyuncu.
+    aliases: [zenginler]
+    usage: /baltop
 permissions:
   mekan.admin:
     description: Para verme ve yönetim komutları.

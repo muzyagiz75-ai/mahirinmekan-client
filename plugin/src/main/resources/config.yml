@@ -1,41 +1,76 @@
 # Mahir'in Mekan mağaza ayarları
 
-start-balance: 100          # İlk girişte verilen para
+start-balance: 250          # İlk girişte verilen para
 
 earn:
-  ore-default: 5            # Maden (cevher) kırınca kazanılan para
-  ore:                      # Belirli madenler için özel değer (Material adı)
-    DIAMOND_ORE: 25
-    DEEPSLATE_DIAMOND_ORE: 25
-    EMERALD_ORE: 20
-    DEEPSLATE_EMERALD_ORE: 20
-    ANCIENT_DEBRIS: 40
-    GOLD_ORE: 10
-    DEEPSLATE_GOLD_ORE: 10
-  mob: 2                    # Düşman canlı (Monster) öldürünce kazanılan para
+  ore-default: 2            # Listede olmayan madenler için (DEEPSLATE_ öneki yok sayılır)
+  ore:
+    COAL_ORE: 1
+    COPPER_ORE: 1
+    IRON_ORE: 3
+    NETHER_QUARTZ_ORE: 2
+    NETHER_GOLD_ORE: 2
+    REDSTONE_ORE: 2
+    LAPIS_ORE: 4
+    GOLD_ORE: 6
+    EMERALD_ORE: 25
+    DIAMOND_ORE: 30
+    ANCIENT_DEBRIS: 60
+  mob-default: 3            # Listede olmayan düşman canlılar için
+  mob:                      # EntityType adı
+    CREEPER: 4
+    ENDERMAN: 6
+    BLAZE: 6
+    WITCH: 6
+    WITHER_SKELETON: 10
+    GHAST: 8
+    ELDER_GUARDIAN: 80
+    WARDEN: 300
+    WITHER: 500
+    ENDER_DRAGON: 1000
   survival-only: true       # Sadece Survival modunda kazan
+  deny-placed: true         # Oyuncunun koyup tekrar kırdığı madenden para verme (hile engeli)
+
+# /sat ile elindeki eşyayı satma fiyatları (tanesi). Madenden kazanılan paradan düşük tutuldu.
+sell:
+  COAL: 1
+  RAW_COPPER: 1
+  COPPER_INGOT: 1
+  RAW_IRON: 3
+  IRON_INGOT: 4
+  RAW_GOLD: 5
+  GOLD_INGOT: 7
+  LAPIS_LAZULI: 1
+  REDSTONE: 1
+  QUARTZ: 2
+  DIAMOND: 40
+  EMERALD: 30
+  NETHERITE_SCRAP: 120
+  NETHERITE_INGOT: 600
 
 # Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
+# Her satın alım fiyatı artırır: price * (1 + price-step * son satın alım sayısı). Sayı 10 dakikada bir 1 azalır.
+price-step: 0.25
 perks:
   xray:
     name: "&bX-Ray (Maden Görüşü)"
-    price: 500
+    price: 2500
     minutes: 5
-    radius: 12              # Kaç blok çevredeki madenler duvarın ardından parlar
-    max-ores: 150           # Aynı anda gösterilecek en fazla maden
+    radius: 12
+    max-ores: 150
   nightvision:
     name: "&eGece Görüşü"
-    price: 100
+    price: 400
     minutes: 10
   speed:
     name: "&aHız"
-    price: 150
+    price: 600
     minutes: 10
   haste:
     name: "&6Hızlı Kazma"
-    price: 200
+    price: 800
     minutes: 10
   fly:
     name: "&dUçuş"
-    price: 600
+    price: 3000
     minutes: 5

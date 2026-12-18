@@ -12,11 +12,13 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -71,6 +73,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	/** Oyuncu -> (konum anahtarı -> parlayan görüntü). */
 	private final Map<UUID, Map<Long, BlockDisplay>> glow = new HashMap<>();
 	private int tick;
+	private final Set<String> placed = new HashSet<>();
 
 	@Override
 	public void onEnable() {
@@ -123,6 +126,20 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		return expiry(id, perk) > System.currentTimeMillis();
 	}
 
+	/** Son satın alımlara göre artan fiyat. Sayaç 10 dakikada bir 1 azalır. */
+	private int recent(UUID id, String perk) {
+		long last = data.getLong("buys." + id + "." + perk + ".t", 0L);
+		int n = data.getInt("buys." + id + "." + perk + ".n", 0);
+		long decay = (System.currentTimeMillis() - last) / 600_000L;
+		return (int) Math.max(0L, n - decay);
+	}
+
+	private long priceOf(UUID id, String perk) {
+		long base = getConfig().getLong("perks." + perk + ".price", 100);
+		double step = getConfig().getDouble("price-step", 0.25);
+		return Math.round(base * (1.0 + step * recent(id, perk)));
+	}
+
 	private static String fmt(long ms) {
 		long s = Math.max(0L, ms / 1000L);
 		return String.format("%d:%02d", s / 60L, s % 60L);
@@ -137,6 +154,25 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		return m.name().endsWith("_ORE") || m == Material.ANCIENT_DEBRIS;
 	}
 
+	private static String pkey(org.bukkit.block.Block b) {
+		return b.getWorld().getUID() + ":" + b.getX() + ":" + b.getY() + ":" + b.getZ();
+	}
+
+	@EventHandler(ignoreCancelled = true)
+	public void onPlace(BlockPlaceEvent e) {
+		if (isOre(e.getBlockPlaced().getType()) && getConfig().getBoolean("earn.deny-placed", true)) {
+			if (placed.size() > 20000) {
+				placed.clear();
+			}
+			placed.add(pkey(e.getBlockPlaced()));
+		}
+	}
+
+	private long oreValue(Material m) {
+		String n = m.name().replace("DEEPSLATE_", "");
+		return getConfig().getLong("earn.ore." + n, getConfig().getLong("earn.ore-default", 2));
+	}
+
 	@EventHandler(ignoreCancelled = true)
 	public void onBreak(BlockBreakEvent e) {
 		Player p = e.getPlayer();
@@ -144,7 +180,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (!isOre(m) || !mayEarn(p)) {
 			return;
 		}
-		long add = getConfig().getLong("earn.ore." + m.name(), getConfig().getLong("earn.ore-default", 5));
+		if (placed.remove(pkey(e.getBlock()))) {
+			return;
+		}
+		long add = oreValue(m);
 		setBalance(p.getUniqueId(), balance(p.getUniqueId()) + add);
 		p.sendActionBar(color("&6+" + add + " Mekan Parası"));
 	}
@@ -152,10 +191,18 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	@EventHandler
 	public void onKill(EntityDeathEvent e) {
 		Player p = e.getEntity().getKiller();
-		if (p == null || !(e.getEntity() instanceof Monster) || !mayEarn(p)) {
+		if (p == null || !mayEarn(p)) {
 			return;
 		}
-		long add = getConfig().getLong("earn.mob", 2);
+		String t = e.getEntityType().name();
+		long add;
+		if (getConfig().contains("earn.mob." + t)) {
+			add = getConfig().getLong("earn.mob." + t);
+		} else if (e.getEntity() instanceof Monster) {
+			add = getConfig().getLong("earn.mob-default", 3);
+		} else {
+			return;
+		}
 		setBalance(p.getUniqueId(), balance(p.getUniqueId()) + add);
 		p.sendActionBar(color("&6+" + add + " Mekan Parası"));
 	}
@@ -175,7 +222,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			meta.setDisplayName(color(cs.getString("name", id)));
 			List<String> lore = new ArrayList<>();
 			lore.add(color("&7Süre: &f" + cs.getInt("minutes", 5) + " dk"));
-			lore.add(color("&7Fiyat: &6" + cs.getLong("price", 100) + " Mekan Parası"));
+			lore.add(color("&7Fiyat: &6" + priceOf(p.getUniqueId(), id) + " Mekan Parası"));
+			if (recent(p.getUniqueId(), id) > 0) {
+				lore.add(color("&8Sık aldığın için fiyat arttı, zamanla düşer."));
+			}
 			if (active(p.getUniqueId(), id)) {
 				lore.add(color("&aAktif, kalan: &f" + fmt(expiry(p.getUniqueId(), id) - System.currentTimeMillis())));
 				lore.add(color("&7Tekrar alırsan süre uzar."));
@@ -218,8 +268,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (cs == null) {
 			return;
 		}
-		long price = cs.getLong("price", 100);
 		UUID u = p.getUniqueId();
+		long price = priceOf(u, id);
 		if (balance(u) < price) {
 			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(u));
 			return;
@@ -228,6 +278,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		long base = Math.max(now, expiry(u, id));
 		long until = base + cs.getInt("minutes", 5) * 60_000L;
 		setBalance(u, balance(u) - price);
+		data.set("buys." + u + "." + id + ".n", recent(u, id) + 1);
+		data.set("buys." + u + "." + id + ".t", now);
 		data.set("perks." + u + "." + id, until);
 		save();
 		apply(p, id);
@@ -459,6 +511,72 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				save();
 				msg(p, "&a" + t.getName() + " oyuncusuna &f" + n + " &agönderdin.");
 				msg(t, "&a" + p.getName() + " sana &f" + n + " &aMekan Parası gönderdi.");
+			}
+			case "fiyatlar" -> {
+				ConfigurationSection sec = getConfig().getConfigurationSection("sell");
+				if (sec == null) {
+					msg(p, "&7Satış listesi boş.");
+					return true;
+				}
+				List<String> l = new ArrayList<>();
+				for (String k : sec.getKeys(false)) {
+					l.add("&f" + k.toLowerCase(Locale.ROOT).replace('_', ' ') + " &6" + sec.getLong(k));
+				}
+				msg(p, "&7Satış fiyatları (tanesi): " + String.join("&7, ", l));
+			}
+			case "sat" -> {
+				ItemStack hand = p.getInventory().getItemInMainHand();
+				if (hand.getType().isAir()) {
+					msg(p, "&cElinde eşya yok.");
+					return true;
+				}
+				long unit = getConfig().getLong("sell." + hand.getType().name(), -1L);
+				if (unit < 0) {
+					msg(p, "&cBu eşya satılamıyor. &7/fiyatlar ile bak.");
+					return true;
+				}
+				Material mt = hand.getType();
+				int count = 0;
+				if (a.length > 0 && a[0].equalsIgnoreCase("hepsi")) {
+					for (int i = 0; i < p.getInventory().getSize(); i++) {
+						ItemStack it = p.getInventory().getItem(i);
+						if (it != null && it.getType() == mt && !it.hasItemMeta()) {
+							count += it.getAmount();
+							p.getInventory().setItem(i, null);
+						}
+					}
+				} else if (!hand.hasItemMeta()) {
+					count = hand.getAmount();
+					p.getInventory().setItemInMainHand(null);
+				}
+				if (count <= 0) {
+					msg(p, "&cBu eşya satılamıyor (özel isimli eşya).");
+					return true;
+				}
+				long total = unit * count;
+				setBalance(id, balance(id) + total);
+				save();
+				msg(p, "&a" + count + " adet satıldı: &6+" + total + " Mekan Parası");
+			}
+			case "baltop" -> {
+				ConfigurationSection sec = data.getConfigurationSection("balance");
+				if (sec == null) {
+					msg(p, "&7Henüz kimse yok.");
+					return true;
+				}
+				List<Map.Entry<String, Object>> es = new ArrayList<>(sec.getValues(false).entrySet());
+				es.sort((x, y) -> Long.compare(((Number) y.getValue()).longValue(), ((Number) x.getValue()).longValue()));
+				msg(p, "&6En zengin oyuncular:");
+				int rank = 1;
+				for (Map.Entry<String, Object> en : es) {
+					if (rank > 10) {
+						break;
+					}
+					OfflinePlayer op = Bukkit.getOfflinePlayer(UUID.fromString(en.getKey()));
+					String nm = op.getName() == null ? "?" : op.getName();
+					p.sendMessage(color("&e" + rank + ". &f" + nm + " &6" + ((Number) en.getValue()).longValue()));
+					rank++;
+				}
 			}
 			case "yeteneklerim" -> {
 				boolean any = false;
