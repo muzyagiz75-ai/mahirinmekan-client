@@ -21,7 +21,10 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -73,6 +76,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	/** Oyuncu -> (konum anahtarı -> parlayan görüntü). */
 	private final Map<UUID, Map<Long, BlockDisplay>> glow = new HashMap<>();
 	private int tick;
+	private final Map<UUID, Location> lastScanLoc = new HashMap<>();
+	private final Map<UUID, Integer> lastScanTick = new HashMap<>();
 	private final Set<String> placed = new HashSet<>();
 
 	@Override
@@ -310,8 +315,13 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			case "haste" -> p.removePotionEffect(PotionEffectType.HASTE);
 			case "fly" -> {
 				if (p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE) {
+					boolean air = p.isFlying() || !p.isOnGround();
 					p.setFlying(false);
 					p.setAllowFlight(false);
+					if (air) {
+						// Havadayken süre bitince hasar almasın: 8 sn yavaş düşme
+						p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 160, 0, false, false, true));
+					}
 				}
 			}
 			case "xray" -> clearGlow(p.getUniqueId());
@@ -328,6 +338,34 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				apply(p, id);
 			}
 		}
+	}
+
+	/** Dünya/mod/yeniden doğma uçuş iznini sıfırlar; sunucu atmasın diye hemen geri açılır. */
+	private void reapplyLater(Player p) {
+		getServer().getScheduler().runTaskLater(this, () -> {
+			if (p.isOnline()) {
+				for (String id : PERKS.keySet()) {
+					if (active(p.getUniqueId(), id)) {
+						apply(p, id);
+					}
+				}
+			}
+		}, 2L);
+	}
+
+	@EventHandler
+	public void onWorld(PlayerChangedWorldEvent e) {
+		reapplyLater(e.getPlayer());
+	}
+
+	@EventHandler
+	public void onRespawn(PlayerRespawnEvent e) {
+		reapplyLater(e.getPlayer());
+	}
+
+	@EventHandler
+	public void onGm(PlayerGameModeChangeEvent e) {
+		reapplyLater(e.getPlayer());
 	}
 
 	@EventHandler
@@ -360,7 +398,13 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				}
 			}
 			if (active(u, "xray")) {
-				if (tick % 2 == 0) {
+				Location now = p.getLocation();
+				Location prev = lastScanLoc.get(u);
+				int lt = lastScanTick.getOrDefault(u, -100);
+				boolean moved = prev == null || prev.getWorld() != now.getWorld() || prev.distanceSquared(now) >= 9.0;
+				if (moved ? tick - lt >= 2 : tick - lt >= 5) {
+					lastScanLoc.put(u, now.clone());
+					lastScanTick.put(u, tick);
 					refreshGlow(p);
 				}
 			} else if (glow.containsKey(u)) {
@@ -454,6 +498,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	private void clearGlow(UUID id) {
+		lastScanLoc.remove(id);
+		lastScanTick.remove(id);
 		Map<Long, BlockDisplay> m = glow.remove(id);
 		if (m != null) {
 			for (BlockDisplay d : m.values()) {
