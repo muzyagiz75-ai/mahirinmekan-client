@@ -733,7 +733,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				}
 				msg(p, "&7Satış fiyatları (tanesi): " + String.join("&7, ", l));
 				if (getConfig().getBoolean("sell-all-blocks", true)) {
-					msg(p, "&7Listede olmayan &etüm bloklar&7 da satılır (en az &6" + getConfig().getLong("block-default", 1L)
+					msg(p, "&7Listede olmayan &etüm eşyalar&7 da satılır (en az &6" + getConfig().getLong("block-default", 1L)
 						+ "&7). Tek eşya için: &e/fiyatlar <eşya>");
 				}
 			}
@@ -753,17 +753,17 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				if (a.length > 0 && a[0].equalsIgnoreCase("hepsi")) {
 					for (int i = 0; i < p.getInventory().getSize(); i++) {
 						ItemStack it = p.getInventory().getItem(i);
-						if (it != null && it.getType() == mt && !it.hasItemMeta()) {
+						if (it != null && it.getType() == mt && plain(it)) {
 							count += it.getAmount();
 							p.getInventory().setItem(i, null);
 						}
 					}
-				} else if (!hand.hasItemMeta()) {
+				} else if (plain(hand)) {
 					count = hand.getAmount();
 					p.getInventory().setItemInMainHand(null);
 				}
 				if (count <= 0) {
-					msg(p, "&cBu eşya satılamıyor (özel isimli eşya).");
+					msg(p, "&cBu eşya satılamıyor (isimli/büyülü eşya).");
 					return true;
 				}
 				long total = unit * count;
@@ -1018,7 +1018,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (exact >= 0) {
 			return exact;
 		}
-		if (!getConfig().getBoolean("sell-all-blocks", true) || m.isAir() || !m.isBlock() || !m.isItem()
+		if (!getConfig().getBoolean("sell-all-blocks", true) || m.isAir() || !m.isItem()
 			|| m.name().startsWith("LEGACY_") || NO_SELL.contains(m.name())) {
 			return -1L;
 		}
@@ -1030,7 +1030,16 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				}
 			}
 		}
-		return getConfig().getLong("block-default", 1L);
+		return m.isBlock() ? getConfig().getLong("block-default", 1L) : getConfig().getLong("item-default", 1L);
+	}
+
+	/** İsimsiz, büyüsüz, açıklamasız eşya (hasarlı alet/zırh serbest). */
+	private static boolean plain(ItemStack it) {
+		if (!it.hasItemMeta()) {
+			return true;
+		}
+		ItemMeta m = it.getItemMeta();
+		return !m.hasDisplayName() && !m.hasLore() && !m.hasEnchants();
 	}
 
 	private static long parse(String s) {

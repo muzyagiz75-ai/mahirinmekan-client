@@ -60,9 +60,11 @@ sell:
   DIAMOND_BLOCK: 360
   EMERALD_BLOCK: 270
 
-# Tüm bloklar satılabilsin: listede (sell) olmayan her blok block-patterns'e göre, o da yoksa block-default fiyatından satılır.
+# Her şey satılabilsin: listede (sell) olmayan her eşya block-patterns'e göre, o da yoksa block-default fiyatından satılır.
 sell-all-blocks: true
 block-default: 1
+# Blok olmayan eşyalar (yiyecek, alet, silah, zırh, ganimet...) için varsayılan
+item-default: 1
 # İsmi bu yazıyı İÇEREN bloklar bu fiyattan satılır (üstten alta ilk eşleşen). Kapatmak için sell-all-blocks: false
 block-patterns:
   NETHERITE_BLOCK: 5400
@@ -90,6 +92,22 @@ block-patterns:
   AMETHYST: 3
   SEA_LANTERN: 4
   END_STONE: 1
+  ENCHANTED_GOLDEN_APPLE: 500
+  TOTEM_OF_UNDYING: 300
+  NETHER_STAR: 400
+  ELYTRA: 500
+  DRAGON_EGG: 1000
+  HEART_OF_THE_SEA: 200
+  NETHERITE_: 700
+  DIAMOND_: 60
+  GOLDEN_: 10
+  IRON_: 8
+  ENDER_PEARL: 5
+  BLAZE_ROD: 5
+  GHAST_TEAR: 15
+  SHULKER_SHELL: 40
+  TRIDENT: 150
+  GOLDEN_APPLE: 40
 
 # Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
 # Her satın alım fiyatı artırır: price * (1 + price-step * son satın alım sayısı). Sayı 10 dakikada bir 1 azalır.
