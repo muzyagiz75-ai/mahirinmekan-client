@@ -157,3 +157,103 @@ perks:
     name: "&7Mıknatıs (Eşya Çeker)"
     price: 900
     minutes: 10
+
+# Özel silah ve aletler (büyüler kodda sabit). price = fiyat.
+items:
+  mekan_kilici:
+    name: "&c&lMekan Kılıcı"
+    price: 8000
+    lore: ["&7Keskinlik 7, Yanık 2, Yağma 3", "&7Onarım ve Kırılmazlık"]
+  simsek_kilici:
+    name: "&e&lŞimşek Kılıcı"
+    price: 5000
+    lore: ["&7Her vuruşta yıldırım düşer", "&7+4 ekstra hasar"]
+  mekan_baltasi:
+    name: "&4&lMekan Baltası"
+    price: 6000
+    lore: ["&7Keskinlik 6, Verimlilik 5"]
+  mekan_yayi:
+    name: "&b&lMekan Yayı"
+    price: 4500
+    lore: ["&7Güç 7, Geri Savurma 3, Alev", "&7Sonsuzluk"]
+  kazma3:
+    name: "&6&l3x3x3 Kazma"
+    price: 7000
+    lore: ["&7Bir bloğu kırınca 3x3x3 alan kırar", "&7Verimlilik 6, Servet 3", "&8Çömelirsen (shift) tek blok kırar"]
+  kurek3:
+    name: "&6&l3x3x3 Kürek"
+    price: 4000
+    lore: ["&7Bir bloğu kırınca 3x3x3 alan kırar", "&8Çömelirsen (shift) tek blok kırar"]
+
+# Dekorasyon blokları: material, amount (en fazla 64), price.
+decor:
+  sea_lantern:
+    name: "&bDeniz Feneri x16"
+    material: SEA_LANTERN
+    amount: 16
+    price: 200
+  glowstone:
+    name: "&eIşık Taşı x16"
+    material: GLOWSTONE
+    amount: 16
+    price: 150
+  quartz:
+    name: "&fKuvars Bloğu x32"
+    material: QUARTZ_BLOCK
+    amount: 32
+    price: 250
+  amethyst:
+    name: "&dAmetist Bloğu x16"
+    material: AMETHYST_BLOCK
+    amount: 16
+    price: 300
+  prismarine:
+    name: "&3Prizmarin Tuğla x32"
+    material: PRISMARINE_BRICKS
+    amount: 32
+    price: 150
+  glass:
+    name: "&7Cam x64"
+    material: GLASS
+    amount: 64
+    price: 100
+  bookshelf:
+    name: "&6Kitaplık x16"
+    material: BOOKSHELF
+    amount: 16
+    price: 200
+  lantern:
+    name: "&eFener x16"
+    material: LANTERN
+    amount: 16
+    price: 120
+  end_rod:
+    name: "&fEnd Çubuğu x16"
+    material: END_ROD
+    amount: 16
+    price: 200
+  cut_copper:
+    name: "&6Kesilmiş Bakır x32"
+    material: CUT_COPPER
+    amount: 32
+    price: 200
+  cherry:
+    name: "&dKiraz Tahtası x64"
+    material: CHERRY_PLANKS
+    amount: 64
+    price: 150
+  mud_bricks:
+    name: "&8Çamur Tuğla x32"
+    material: MUD_BRICKS
+    amount: 32
+    price: 120
+  white_concrete:
+    name: "&fBeyaz Beton x64"
+    material: WHITE_CONCRETE
+    amount: 64
+    price: 150
+  black_concrete:
+    name: "&0Siyah Beton x64"
+    material: BLACK_CONCRETE
+    amount: 64
+    price: 150

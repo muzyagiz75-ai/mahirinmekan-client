@@ -23,7 +23,15 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.Container;
+import org.bukkit.block.Block;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -94,7 +102,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	/** Mağaza yuvaları (45'lik envanter). */
-	private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21};
+	private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+
+	private static final List<String> WEAPONS = List.of("mekan_kilici", "simsek_kilici", "mekan_baltasi", "mekan_yayi");
+	private static final List<String> TOOLS = List.of("kazma3", "kurek3");
 
 	private static final class MenuHolder implements InventoryHolder {
 		@Override
@@ -104,6 +115,12 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	private static final class ShopHolder implements InventoryHolder {
+		final String cat;
+
+		ShopHolder(String cat) {
+			this.cat = cat;
+		}
+
 		@Override
 		public Inventory getInventory() {
 			return null;
@@ -255,8 +272,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	// ---- Mağaza ----
-	private void openShop(Player p) {
-		Inventory inv = Bukkit.createInventory(new ShopHolder(), 45, color("&6Mahir'in Mekan Mağazası"));
+	private void openPerks(Player p) {
+		Inventory inv = Bukkit.createInventory(new ShopHolder("perks"), 45, color("&6Mağaza &8» &bYetenekler"));
 		int si = 0;
 		for (Map.Entry<String, Material> en : PERKS.entrySet()) {
 			String id = en.getKey();
@@ -293,7 +310,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		inv.setItem(40, info);
 		ItemStack back = new ItemStack(Material.ARROW);
 		ItemMeta bm = back.getItemMeta();
-		bm.setDisplayName(color("&eAna Menü"));
+		bm.setDisplayName(color("&eMağaza (kategoriler)"));
 		back.setItemMeta(bm);
 		inv.setItem(44, back);
 		p.openInventory(inv);
@@ -352,31 +369,303 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		p.performCommand(cmd);
 	}
 
+	// ---- Kategorili mağaza ----
+	private ItemStack catItem(Material m, String name, String... lore) {
+		return menuItem(m, name, lore);
+	}
+
+	private void openShop(Player p) {
+		Inventory inv = Bukkit.createInventory(new ShopHolder("main"), 27, color("&6Mahir'in Mekan Mağazası"));
+		inv.setItem(10, catItem(Material.NETHER_STAR, "&bYetenekler", "&7X-Ray, Reach, Fly, Hız...", "", "&eAçmak için tıkla"));
+		inv.setItem(12, catItem(Material.NETHERITE_SWORD, "&cÖzel Silahlar", "&7Büyülü kılıç, balta, yay", "", "&eAçmak için tıkla"));
+		inv.setItem(14, catItem(Material.NETHERITE_PICKAXE, "&6Aletler", "&73x3x3 Kazma ve Kürek", "", "&eAçmak için tıkla"));
+		inv.setItem(16, catItem(Material.SEA_LANTERN, "&dDekorasyon", "&7Süs blokları", "", "&eAçmak için tıkla"));
+		inv.setItem(22, catItem(Material.GOLD_INGOT, "&6Bakiyen: &f" + balance(p.getUniqueId())));
+		inv.setItem(26, catItem(Material.ARROW, "&eAna Menü"));
+		p.openInventory(inv);
+	}
+
+	private List<String> catIds(String cat) {
+		switch (cat) {
+			case "perks":
+				return new ArrayList<>(PERKS.keySet());
+			case "weapons":
+				return WEAPONS;
+			case "tools":
+				return TOOLS;
+			default: {
+				ConfigurationSection sec = getConfig().getConfigurationSection("decor");
+				return sec == null ? new ArrayList<>() : new ArrayList<>(sec.getKeys(false));
+			}
+		}
+	}
+
+	private void openCat(Player p, String cat) {
+		if (cat.equals("perks")) {
+			openPerks(p);
+			return;
+		}
+		String title = cat.equals("weapons") ? "&cÖzel Silahlar" : cat.equals("tools") ? "&6Aletler" : "&dDekorasyon";
+		Inventory inv = Bukkit.createInventory(new ShopHolder(cat), 45, color("&6Mağaza &8» " + title));
+		List<String> ids = catIds(cat);
+		for (int i = 0; i < ids.size() && i < SLOTS.length; i++) {
+			String id = ids.get(i);
+			ItemStack it = cat.equals("decor") ? decorStack(id) : buildItem(id);
+			if (it == null) {
+				continue;
+			}
+			ItemMeta meta = it.getItemMeta();
+			List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+			lore.add("");
+			lore.add(color("&7Fiyat: &6" + itemPrice(cat, id) + " Mekan Parası"));
+			lore.add(color("&eSatın almak için tıkla"));
+			meta.setLore(lore);
+			it.setItemMeta(meta);
+			inv.setItem(SLOTS[i], it);
+		}
+		inv.setItem(40, catItem(Material.GOLD_INGOT, "&6Bakiyen: &f" + balance(p.getUniqueId())));
+		inv.setItem(44, catItem(Material.ARROW, "&eMağaza (kategoriler)"));
+		p.openInventory(inv);
+	}
+
+	private long itemPrice(String cat, String id) {
+		return getConfig().getLong((cat.equals("decor") ? "decor." : "items.") + id + ".price", 1000L);
+	}
+
+	private ItemStack decorStack(String id) {
+		ConfigurationSection cs = getConfig().getConfigurationSection("decor." + id);
+		if (cs == null) {
+			return null;
+		}
+		Material m = Material.matchMaterial(cs.getString("material", "STONE"));
+		if (m == null || !m.isItem()) {
+			return null;
+		}
+		ItemStack it = new ItemStack(m, Math.max(1, Math.min(64, cs.getInt("amount", 16))));
+		ItemMeta meta = it.getItemMeta();
+		meta.setDisplayName(color(cs.getString("name", id)));
+		it.setItemMeta(meta);
+		return it;
+	}
+
+	private NamespacedKey itemKey() {
+		return new NamespacedKey(this, "item");
+	}
+
+	private static void ench(ItemMeta m, Enchantment e, int lvl) {
+		m.addEnchant(e, lvl, true);
+	}
+
+	/** Özel silah/alet. */
+	private ItemStack buildItem(String id) {
+		ConfigurationSection cs = getConfig().getConfigurationSection("items." + id);
+		Material mat;
+		switch (id) {
+			case "mekan_kilici" -> mat = Material.NETHERITE_SWORD;
+			case "simsek_kilici" -> mat = Material.DIAMOND_SWORD;
+			case "mekan_baltasi" -> mat = Material.NETHERITE_AXE;
+			case "mekan_yayi" -> mat = Material.BOW;
+			case "kazma3" -> mat = Material.NETHERITE_PICKAXE;
+			case "kurek3" -> mat = Material.NETHERITE_SHOVEL;
+			default -> {
+				return null;
+			}
+		}
+		ItemStack it = new ItemStack(mat);
+		ItemMeta m = it.getItemMeta();
+		m.setDisplayName(color(cs == null ? id : cs.getString("name", id)));
+		List<String> lore = new ArrayList<>();
+		if (cs != null) {
+			for (String l : cs.getStringList("lore")) {
+				lore.add(color(l));
+			}
+		}
+		m.setLore(lore);
+		String tag = null;
+		switch (id) {
+			case "mekan_kilici" -> {
+				ench(m, Enchantment.SHARPNESS, 7);
+				ench(m, Enchantment.SWEEPING_EDGE, 3);
+				ench(m, Enchantment.FIRE_ASPECT, 2);
+				ench(m, Enchantment.LOOTING, 3);
+				ench(m, Enchantment.UNBREAKING, 5);
+				ench(m, Enchantment.MENDING, 1);
+			}
+			case "simsek_kilici" -> {
+				ench(m, Enchantment.SHARPNESS, 5);
+				ench(m, Enchantment.UNBREAKING, 3);
+				tag = "thunder";
+			}
+			case "mekan_baltasi" -> {
+				ench(m, Enchantment.SHARPNESS, 6);
+				ench(m, Enchantment.EFFICIENCY, 5);
+				ench(m, Enchantment.UNBREAKING, 5);
+				ench(m, Enchantment.MENDING, 1);
+			}
+			case "mekan_yayi" -> {
+				ench(m, Enchantment.POWER, 7);
+				ench(m, Enchantment.PUNCH, 3);
+				ench(m, Enchantment.FLAME, 1);
+				ench(m, Enchantment.INFINITY, 1);
+				ench(m, Enchantment.UNBREAKING, 5);
+			}
+			case "kazma3" -> {
+				ench(m, Enchantment.EFFICIENCY, 6);
+				ench(m, Enchantment.FORTUNE, 3);
+				ench(m, Enchantment.UNBREAKING, 5);
+				ench(m, Enchantment.MENDING, 1);
+				tag = "hammer";
+			}
+			case "kurek3" -> {
+				ench(m, Enchantment.EFFICIENCY, 6);
+				ench(m, Enchantment.UNBREAKING, 5);
+				ench(m, Enchantment.MENDING, 1);
+				tag = "hammer";
+			}
+			default -> {
+			}
+		}
+		if (tag != null) {
+			m.getPersistentDataContainer().set(itemKey(), PersistentDataType.STRING, tag);
+		}
+		it.setItemMeta(m);
+		return it;
+	}
+
+	private void buyItem(Player p, String cat, String id) {
+		ItemStack it = cat.equals("decor") ? decorStack(id) : buildItem(id);
+		if (it == null) {
+			return;
+		}
+		UUID u = p.getUniqueId();
+		long price = itemPrice(cat, id);
+		if (balance(u) < price) {
+			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(u));
+			return;
+		}
+		setBalance(u, balance(u) - price);
+		save();
+		for (ItemStack left : p.getInventory().addItem(it).values()) {
+			p.getWorld().dropItemNaturally(p.getLocation(), left);
+		}
+		msg(p, "&aSatın alındı: " + it.getItemMeta().getDisplayName() + " &7(-" + price + ")");
+	}
+
 	@EventHandler
 	public void onClick(InventoryClickEvent e) {
-		if (!(e.getView().getTopInventory().getHolder() instanceof ShopHolder)) {
+		if (!(e.getView().getTopInventory().getHolder() instanceof ShopHolder h)) {
 			return;
 		}
 		e.setCancelled(true);
 		if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != e.getView().getTopInventory()) {
 			return;
 		}
-		if (e.getSlot() == 44) {
-			openMenu(p);
+		int slot = e.getSlot();
+		if (h.cat.equals("main")) {
+			switch (slot) {
+				case 10 -> openCat(p, "perks");
+				case 12 -> openCat(p, "weapons");
+				case 14 -> openCat(p, "tools");
+				case 16 -> openCat(p, "decor");
+				case 26 -> openMenu(p);
+				default -> {
+				}
+			}
+			return;
+		}
+		if (slot == 44) {
+			openShop(p);
 			return;
 		}
 		int idx = -1;
 		for (int i = 0; i < SLOTS.length; i++) {
-			if (SLOTS[i] == e.getSlot()) {
+			if (SLOTS[i] == slot) {
 				idx = i;
 			}
 		}
-		if (idx < 0 || idx >= PERKS.size()) {
+		List<String> ids = catIds(h.cat);
+		if (idx < 0 || idx >= ids.size()) {
 			return;
 		}
-		String id = new ArrayList<>(PERKS.keySet()).get(idx);
-		buy(p, id);
-		openShop(p);
+		if (h.cat.equals("perks")) {
+			buy(p, ids.get(idx));
+		} else {
+			buyItem(p, h.cat, ids.get(idx));
+		}
+		openCat(p, h.cat);
+	}
+
+	/** 3x3x3 kazma/kürek: kırdığın yönde 3x3 yüzey, 3 blok derinlik. */
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void onHammer(BlockBreakEvent e) {
+		Player p = e.getPlayer();
+		ItemStack tool = p.getInventory().getItemInMainHand();
+		if (tool.getType().isAir() || !tool.hasItemMeta() || p.getGameMode() == GameMode.CREATIVE || p.isSneaking()) {
+			return;
+		}
+		String tag = tool.getItemMeta().getPersistentDataContainer().get(itemKey(), PersistentDataType.STRING);
+		if (!"hammer".equals(tag)) {
+			return;
+		}
+		Block origin = e.getBlock();
+		BlockFace face = p.getTargetBlockFace(8);
+		if (face == null) {
+			face = BlockFace.UP;
+		}
+		int dx = face.getModX();
+		int dy = face.getModY();
+		int dz = face.getModZ();
+		for (int depth = 0; depth < 3; depth++) {
+			for (int a = -1; a <= 1; a++) {
+				for (int b = -1; b <= 1; b++) {
+					if (depth == 0 && a == 0 && b == 0) {
+						continue;
+					}
+					int x = origin.getX() - dx * depth;
+					int y = origin.getY() - dy * depth;
+					int z = origin.getZ() - dz * depth;
+					if (dx != 0) {
+						y += a;
+						z += b;
+					} else if (dy != 0) {
+						x += a;
+						z += b;
+					} else {
+						x += a;
+						y += b;
+					}
+					Block t = origin.getWorld().getBlockAt(x, y, z);
+					Material tm = t.getType();
+					if (tm.isAir() || t.isLiquid() || tm.getHardness() < 0f || t.getState() instanceof Container) {
+						continue;
+					}
+					if (!t.isPreferredTool(tool) && tm.getHardness() > origin.getType().getHardness() + 1.5f) {
+						continue;
+					}
+					if (isOre(tm) && mayEarn(p) && !placed.remove(pkey(t))) {
+						long add = oreValue(tm);
+						setBalance(p.getUniqueId(), balance(p.getUniqueId()) + add);
+					}
+					t.breakNaturally(tool);
+				}
+			}
+		}
+	}
+
+	@EventHandler(ignoreCancelled = true)
+	public void onThunder(EntityDamageByEntityEvent e) {
+		if (!(e.getDamager() instanceof Player p) || !(e.getEntity() instanceof LivingEntity victim)) {
+			return;
+		}
+		ItemStack tool = p.getInventory().getItemInMainHand();
+		if (tool.getType().isAir() || !tool.hasItemMeta()) {
+			return;
+		}
+		String tag = tool.getItemMeta().getPersistentDataContainer().get(itemKey(), PersistentDataType.STRING);
+		if ("thunder".equals(tag)) {
+			victim.getWorld().strikeLightningEffect(victim.getLocation());
+			e.setDamage(e.getDamage() + 4.0);
+		}
 	}
 
 	private void buy(Player p, String id) {
