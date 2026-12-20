@@ -172,11 +172,11 @@ items:
   mekan_kilici:
     name: "&c&lMekan Kılıcı"
     price: 4500
-    lore: ["&7Keskinlik 7, Yanık 2, Yağma 3", "&7Onarım ve Kırılmazlık"]
+    lore: ["&7Keskinlik 7, Yanık 2, Yağma 3", "&7Onarım ve Kırılmazlık", "&6Sağ tık: Alev Dalgası &8(15 sn)"]
   simsek_kilici:
     name: "&e&lŞimşek Kılıcı"
     price: 2800
-    lore: ["&7Her vuruşta yıldırım düşer", "&7+4 ekstra hasar"]
+    lore: ["&7Her vuruşta yıldırım düşer", "&7+4 ekstra hasar", "&eSağ tık: Yıldırım Dalgası &8(20 sn)"]
   mekan_baltasi:
     name: "&4&lMekan Baltası"
     price: 3500
@@ -184,7 +184,7 @@ items:
   mekan_yayi:
     name: "&b&lMekan Yayı"
     price: 2500
-    lore: ["&7Güç 7, Geri Savurma 3, Alev", "&7Sonsuzluk"]
+    lore: ["&7Güç 7, Geri Savurma 3, Alev", "&7Sonsuzluk", "&cOklar patlar!"]
   kazma3:
     name: "&6&l3x3x3 Kazma"
     price: 4000
@@ -193,6 +193,31 @@ items:
     name: "&6&l3x3x3 Kürek"
     price: 2200
     lore: ["&7Bir bloğu kırınca 3x3x3 alan kırar", "&8Çömelirsen (shift) tek blok kırar"]
+
+  zirh_seti:
+    name: "&d&lMekan Zırh Seti"
+    price: 9000
+    lore: ["&74 parça Netherite, Koruma 5", "&7Tamamını giyince: Hız II + Zıplama I"]
+  sandik_kucuk:
+    name: "&aŞans Sandığı"
+    price: 250
+    lore: ["&7Demir, altın, elmas, zümrüt...", "&7Nadir: para ve netherite parçası"]
+  sandik_buyuk:
+    name: "&6&lBüyük Şans Sandığı"
+    price: 1000
+    lore: ["&7Elmas, zümrüt, totem, netherite", "&7Çok nadir: büyülü altın elma"]
+  spawner_inek:
+    name: "&fİnek Spawner"
+    price: 5000
+  spawner_zombi:
+    name: "&2Zombi Spawner"
+    price: 9000
+  spawner_iskelet:
+    name: "&7İskelet Spawner"
+    price: 9000
+  spawner_orumcek:
+    name: "&8Örümcek Spawner"
+    price: 7000
 
 # Dekorasyon blokları: material, amount (en fazla 64), price.
 decor:
@@ -266,3 +291,39 @@ decor:
     material: BLACK_CONCRETE
     amount: 64
     price: 150
+
+# Günlük ödül: base + (seri-1) * per-streak, en fazla max-streak gün seri
+daily:
+  base: 200
+  per-streak: 50
+  max-streak: 7
+
+# Günlük görevler (her oyuncuya her gün bunlardan 3 tanesi verilir). Hepsi bitince quests-bonus.
+quests-bonus: 300
+quests:
+  ore:
+    name: "Maden kır"
+    target: 40
+    reward: 300
+  mob:
+    name: "Canavar öldür"
+    target: 20
+    reward: 250
+  blocks:
+    name: "Blok kır"
+    target: 300
+    reward: 200
+  sell:
+    name: "Eşya sat"
+    target: 200
+    reward: 200
+
+# Oyuncu pazarı
+market:
+  max-per-player: 8
+  tax: 0.05
+
+# Silah yetenekleri bekleme süresi (saniye)
+abilities:
+  thunder-cooldown: 20
+  flame-cooldown: 15

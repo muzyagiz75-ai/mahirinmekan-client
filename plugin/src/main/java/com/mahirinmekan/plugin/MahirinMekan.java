@@ -33,6 +33,16 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.entity.Entity;
+import org.bukkit.Particle;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.entity.Arrow;
+import org.bukkit.entity.EntityType;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -58,6 +68,8 @@ import org.joml.Vector3f;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Random;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -109,6 +121,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 
 	private static final List<String> WEAPONS = List.of("mekan_kilici", "simsek_kilici", "mekan_baltasi", "mekan_yayi");
 	private static final List<String> TOOLS = List.of("kazma3", "kurek3");
+	private static final List<String> EXTRAS = List.of("zirh_seti", "sandik_kucuk", "sandik_buyuk", "spawner_inek", "spawner_zombi", "spawner_iskelet", "spawner_orumcek");
 
 	private static final class MenuHolder implements InventoryHolder {
 		@Override
@@ -347,6 +360,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		inv.setItem(15, menuItem(Material.ENDER_EYE, "&5Yeteneklerim", "&7Aktif yetenekler ve süreler", "", "&eTıkla"));
 		inv.setItem(16, menuItem(Material.PAPER, "&fPara Gönder", "&7Oyuncu seç, miktar seç", "", "&eTıkla"));
 		inv.setItem(20, menuItem(Material.MAP, "&3Kaynak Paketi", "&7Özel silah görünümlerini yükler", "", "&eTıkla"));
+		long dl = DAY_MS - (System.currentTimeMillis() - data.getLong("daily." + p.getUniqueId() + ".t", 0L));
+		inv.setItem(21, menuItem(Material.PRISMARINE_CRYSTALS, "&eGünlük Ödül", dl <= 0 ? "&aHazır! Almak için tıkla" : "&7Kalan: &f" + fmt(dl), "", "&eTıkla"));
+		inv.setItem(22, menuItem(Material.WRITABLE_BOOK, "&bGünlük Görevler", "&7Görevleri bitir, para kazan", "", "&eTıkla"));
+		inv.setItem(23, menuItem(Material.HOPPER, "&6Oyuncu Pazarı", "&7Eşya sat ve satın al", "", "&eTıkla"));
 		if (p.hasPermission("mekan.admin")) {
 			inv.setItem(24, menuItem(Material.COMMAND_BLOCK, "&cYönetici Paneli", "&7Para ver/al, yetenek ver, sıfırla", "", "&eTıkla"));
 		}
@@ -379,6 +396,12 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				sendPack(p);
 				msg(p, "&7Kaynak paketi gönderildi, kabul et.");
 			}
+			case 21 -> {
+				claimDaily(p);
+				openMenu(p);
+			}
+			case 22 -> openQuests(p);
+			case 23 -> openMarket(p, 0);
 			case 24 -> {
 				if (p.hasPermission("mekan.admin")) {
 					openAdminList(p, 0);
@@ -538,6 +561,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		}
 		if (count > 0) {
 			setBalance(p.getUniqueId(), balance(p.getUniqueId()) + total);
+			questProgress(p, "sell", count);
 			save();
 			msg(p, "&a" + count + " adet satıldı: &6+" + total + " Mekan Parası");
 		} else {
@@ -745,6 +769,15 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 					getServer().getScheduler().runTask(this, () -> openPayAmount(p, h.arg));
 				}
 			}
+			case "quests" -> {
+				if (slot == 22) {
+					claimDaily(p);
+					openQuests(p);
+				} else if (slot == 26) {
+					openMenu(p);
+				}
+			}
+			case "market", "mymarket" -> marketClick(p, h, slot);
 			case "adminlist" -> {
 				if (!p.hasPermission("mekan.admin")) {
 					return;
@@ -807,7 +840,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		inv.setItem(12, catItem(Material.NETHERITE_SWORD, "&cÖzel Silahlar", "&7Büyülü kılıç, balta, yay", "", "&eAçmak için tıkla"));
 		inv.setItem(14, catItem(Material.NETHERITE_PICKAXE, "&6Aletler", "&73x3x3 Kazma ve Kürek", "", "&eAçmak için tıkla"));
 		inv.setItem(16, catItem(Material.SEA_LANTERN, "&dDekorasyon", "&7Süs blokları", "", "&eAçmak için tıkla"));
-		inv.setItem(22, catItem(Material.GOLD_INGOT, "&6Bakiyen: &f" + balance(p.getUniqueId())));
+		inv.setItem(22, catItem(Material.TOTEM_OF_UNDYING, "&aÖzel Eşyalar", "&7Zırh seti, şans sandığı, spawner", "", "&eAçmak için tıkla"));
+		inv.setItem(4, catItem(Material.GOLD_INGOT, "&6Bakiyen: &f" + balance(p.getUniqueId())));
 		inv.setItem(26, catItem(Material.ARROW, "&eAna Menü"));
 		p.openInventory(inv);
 	}
@@ -820,6 +854,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				return WEAPONS;
 			case "tools":
 				return TOOLS;
+			case "extras":
+				return EXTRAS;
 			default: {
 				ConfigurationSection sec = getConfig().getConfigurationSection("decor");
 				return sec == null ? new ArrayList<>() : new ArrayList<>(sec.getKeys(false));
@@ -832,12 +868,12 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			openPerks(p);
 			return;
 		}
-		String title = cat.equals("weapons") ? "&cÖzel Silahlar" : cat.equals("tools") ? "&6Aletler" : "&dDekorasyon";
+		String title = cat.equals("weapons") ? "&cÖzel Silahlar" : cat.equals("tools") ? "&6Aletler" : cat.equals("extras") ? "&aÖzel Eşyalar" : "&dDekorasyon";
 		Inventory inv = Bukkit.createInventory(new ShopHolder(cat), 45, color("&6Mağaza &8» " + title));
 		List<String> ids = catIds(cat);
 		for (int i = 0; i < ids.size() && i < SLOTS.length; i++) {
 			String id = ids.get(i);
-			ItemStack it = cat.equals("decor") ? decorStack(id) : buildItem(id);
+			ItemStack it = cat.equals("decor") ? decorStack(id) : cat.equals("extras") ? extraDisplay(id) : buildItem(id);
 			if (it == null) {
 				continue;
 			}
@@ -915,6 +951,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		String tag = null;
 		switch (id) {
 			case "mekan_kilici" -> {
+				tag = "flame";
 				ench(m, Enchantment.SHARPNESS, 7);
 				ench(m, Enchantment.SWEEPING_EDGE, 3);
 				ench(m, Enchantment.FIRE_ASPECT, 2);
@@ -934,6 +971,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				ench(m, Enchantment.MENDING, 1);
 			}
 			case "mekan_yayi" -> {
+				tag = "explosive";
 				ench(m, Enchantment.POWER, 7);
 				ench(m, Enchantment.PUNCH, 3);
 				ench(m, Enchantment.FLAME, 1);
@@ -966,6 +1004,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	private void buyItem(Player p, String cat, String id) {
+		if (cat.equals("extras")) {
+			buyExtra(p, id);
+			return;
+		}
 		ItemStack it = cat.equals("decor") ? decorStack(id) : buildItem(id);
 		if (it == null) {
 			return;
@@ -1000,6 +1042,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				case 12 -> openCat(p, "weapons");
 				case 14 -> openCat(p, "tools");
 				case 16 -> openCat(p, "decor");
+				case 22 -> openCat(p, "extras");
 				case 26 -> openMenu(p);
 				default -> {
 				}
@@ -1224,6 +1267,9 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		getServer().getScheduler().runTaskLater(this, () -> {
 			if (p.isOnline()) {
 				sendPack(p);
+				if (System.currentTimeMillis() - data.getLong("daily." + p.getUniqueId() + ".t", 0L) >= DAY_MS) {
+					msg(p, "&eGünlük ödülün hazır! &7/gunluk yaz ya da &e/menu &7aç.");
+				}
 			}
 		}, 40L);
 		if (!active(p.getUniqueId(), "reach")) {
@@ -1307,6 +1353,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 						}
 					}
 				}
+			}
+			if (hasFullSet(p)) {
+				p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 1, false, false, true));
+				p.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 60, 0, false, false, true));
 			}
 			if (active(u, "xray")) {
 				Location now = p.getLocation();
@@ -1451,6 +1501,17 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		switch (c) {
 			case "magaza" -> openShop(p);
 			case "menu" -> openMenu(p);
+			case "gunluk" -> claimDaily(p);
+			case "gorev" -> openQuests(p);
+			case "pazar" -> {
+				if (a.length >= 2 && a[0].equalsIgnoreCase("sat")) {
+					listHand(p, parse(a[1]));
+				} else if (a.length >= 1 && (a[0].equalsIgnoreCase("ilanlarim") || a[0].equalsIgnoreCase("benim"))) {
+					openMyMarket(p);
+				} else {
+					openMarket(p, 0);
+				}
+			}
 			case "paket" -> {
 				sendPack(p);
 				msg(p, "&7Kaynak paketi gönderildi. Kabul et ve özel silahların görünümü gelsin.");
@@ -1537,6 +1598,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 					p.getInventory().setItemInMainHand(null);
 				}
 				long total = unit * count;
+				questProgress(p, "sell", count);
 				setBalance(id, balance(id) + total);
 				save();
 				msg(p, "&a" + count + " adet satıldı: &6+" + total + " Mekan Parası");
@@ -1820,6 +1882,9 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			String sid = it.getItemMeta().getPersistentDataContainer().get(shopKey(), PersistentDataType.STRING);
 			if (sid != null) {
 				long buy = getConfig().getLong("items." + sid + ".price", 1000L);
+				if (sid.equals("zirh_seti")) {
+					buy = buy / 4;
+				}
 				return Math.max(1L, (long) (buy * getConfig().getDouble("shop-sell-ratio", 0.4)));
 			}
 		}
@@ -1845,6 +1910,535 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		ItemMeta m = it.getItemMeta();
 		return !m.hasDisplayName() && !m.hasLore() && !m.hasEnchants();
 	}
+
+	// ======== Günlük ödül ve görevler ========
+	private static final long DAY_MS = 86_400_000L;
+	private static final List<String> QUEST_IDS = List.of("ore", "mob", "blocks", "sell");
+
+	private void claimDaily(Player p) {
+		UUID u = p.getUniqueId();
+		long now = System.currentTimeMillis();
+		long last = data.getLong("daily." + u + ".t", 0L);
+		if (last != 0L && now - last < DAY_MS) {
+			msg(p, "&7Günlük ödülün hazır olmasına: &f" + fmt(DAY_MS - (now - last)));
+			return;
+		}
+		int streak = last != 0L && now - last < 2 * DAY_MS ? data.getInt("daily." + u + ".streak", 0) + 1 : 1;
+		int cap = Math.max(1, getConfig().getInt("daily.max-streak", 7));
+		long reward = getConfig().getLong("daily.base", 200L) + getConfig().getLong("daily.per-streak", 50L) * (Math.min(streak, cap) - 1);
+		data.set("daily." + u + ".t", now);
+		data.set("daily." + u + ".streak", streak);
+		setBalance(u, balance(u) + reward);
+		save();
+		msg(p, "&aGünlük ödül: &6+" + reward + " Mekan Parası &7(seri: " + streak + " gün)");
+	}
+
+	private List<String> todayQuests(UUID u) {
+		List<String> l = new ArrayList<>(QUEST_IDS);
+		Collections.shuffle(l, new Random(u.getMostSignificantBits() ^ (System.currentTimeMillis() / DAY_MS)));
+		return l.subList(0, Math.min(3, l.size()));
+	}
+
+	private void questsRollover(UUID u) {
+		long day = System.currentTimeMillis() / DAY_MS;
+		if (data.getLong("quests." + u + ".day", -1L) != day) {
+			data.set("quests." + u, null);
+			data.set("quests." + u + ".day", day);
+		}
+	}
+
+	private void questProgress(Player p, String id, int amount) {
+		UUID u = p.getUniqueId();
+		questsRollover(u);
+		List<String> today = todayQuests(u);
+		if (!today.contains(id) || data.getBoolean("quests." + u + ".done." + id, false)) {
+			return;
+		}
+		int target = getConfig().getInt("quests." + id + ".target", 50);
+		int now = data.getInt("quests." + u + ".p." + id, 0) + amount;
+		if (now < target) {
+			data.set("quests." + u + ".p." + id, now);
+			return;
+		}
+		data.set("quests." + u + ".p." + id, target);
+		data.set("quests." + u + ".done." + id, true);
+		long reward = getConfig().getLong("quests." + id + ".reward", 200L);
+		setBalance(u, balance(u) + reward);
+		msg(p, "&aGörev tamamlandı: &f" + getConfig().getString("quests." + id + ".name", id) + " &6+" + reward);
+		boolean all = true;
+		for (String q : today) {
+			all &= data.getBoolean("quests." + u + ".done." + q, false);
+		}
+		if (all) {
+			long bonus = getConfig().getLong("quests-bonus", 300L);
+			setBalance(u, balance(u) + bonus);
+			msg(p, "&6Bugünün tüm görevleri bitti! &e+" + bonus + " bonus");
+		}
+		save();
+	}
+
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void onQuestBreak(BlockBreakEvent e) {
+		Player p = e.getPlayer();
+		if (p.getGameMode() == GameMode.CREATIVE) {
+			return;
+		}
+		questProgress(p, "blocks", 1);
+		if (isOre(e.getBlock().getType())) {
+			questProgress(p, "ore", 1);
+		}
+	}
+
+	@EventHandler(ignoreCancelled = true)
+	public void onQuestKill(EntityDeathEvent e) {
+		Player p = e.getEntity().getKiller();
+		if (p != null && e.getEntity() instanceof Monster) {
+			questProgress(p, "mob", 1);
+		}
+	}
+
+	private static String bar(int v, int max) {
+		int f = max <= 0 ? 0 : Math.min(10, v * 10 / max);
+		return "&a" + "|".repeat(f) + "&8" + "|".repeat(10 - f);
+	}
+
+	private void openQuests(Player p) {
+		UUID u = p.getUniqueId();
+		questsRollover(u);
+		Inventory inv = Bukkit.createInventory(new GuiHolder("quests", "", 0), 27, color("&bGünlük Görevler"));
+		fill(inv);
+		int[] slots = {11, 13, 15};
+		List<String> today = todayQuests(u);
+		Map<String, Material> mats = Map.of("ore", Material.DIAMOND_PICKAXE, "mob", Material.IRON_SWORD,
+			"blocks", Material.COBBLESTONE, "sell", Material.GOLD_NUGGET);
+		for (int i = 0; i < today.size(); i++) {
+			String id = today.get(i);
+			int target = getConfig().getInt("quests." + id + ".target", 50);
+			int prog = data.getInt("quests." + u + ".p." + id, 0);
+			boolean done = data.getBoolean("quests." + u + ".done." + id, false);
+			inv.setItem(slots[i], menuItem(done ? Material.LIME_DYE : mats.getOrDefault(id, Material.PAPER),
+				(done ? "&a✔ " : "&e") + getConfig().getString("quests." + id + ".name", id),
+				bar(prog, target) + " &7" + prog + "/" + target,
+				"&7Ödül: &6" + getConfig().getLong("quests." + id + ".reward", 200L)));
+		}
+		long dl = DAY_MS - (System.currentTimeMillis() - data.getLong("daily." + u + ".t", 0L));
+		inv.setItem(22, menuItem(dl <= 0 ? Material.GOLD_BLOCK : Material.CLOCK, "&eGünlük Ödül",
+			dl <= 0 ? "&aHazır! Almak için tıkla" : "&7Kalan: &f" + fmt(dl),
+			"&7Seri: &f" + data.getInt("daily." + u + ".streak", 0) + " gün"));
+		inv.setItem(26, menuItem(Material.ARROW, "&eAna Menü"));
+		p.openInventory(inv);
+	}
+
+	// ======== Özel eşyalar (zırh seti, şans sandığı, spawner) ========
+	private record Reward(int w, Material m, int amt, long money) {
+	}
+
+	private static final List<Reward> CRATE_SMALL = List.of(
+		new Reward(25, Material.IRON_INGOT, 16, 0), new Reward(20, Material.GOLD_INGOT, 8, 0),
+		new Reward(14, Material.DIAMOND, 2, 0), new Reward(14, Material.EMERALD, 3, 0),
+		new Reward(10, Material.GOLDEN_APPLE, 2, 0), new Reward(10, Material.EXPERIENCE_BOTTLE, 16, 0),
+		new Reward(5, Material.AIR, 0, 800), new Reward(2, Material.NETHERITE_SCRAP, 1, 0));
+	private static final List<Reward> CRATE_BIG = List.of(
+		new Reward(20, Material.DIAMOND, 8, 0), new Reward(20, Material.EMERALD, 10, 0),
+		new Reward(17, Material.NETHERITE_SCRAP, 3, 0), new Reward(20, Material.GOLDEN_APPLE, 6, 0),
+		new Reward(8, Material.TOTEM_OF_UNDYING, 1, 0), new Reward(6, Material.AIR, 0, 2500),
+		new Reward(5, Material.NETHERITE_INGOT, 1, 0), new Reward(4, Material.ENCHANTED_GOLDEN_APPLE, 1, 0));
+
+	private ItemStack armorPiece(Material m, String part) {
+		ItemStack it = new ItemStack(m);
+		ItemMeta meta = it.getItemMeta();
+		meta.setDisplayName(color("&d&lMekan " + part));
+		meta.setLore(List.of(color("&74 parçayı birlikte giyince:"), color("&7Hız II + Zıplama I")));
+		ench(meta, Enchantment.PROTECTION, 5);
+		ench(meta, Enchantment.UNBREAKING, 4);
+		ench(meta, Enchantment.MENDING, 1);
+		meta.getPersistentDataContainer().set(itemKey(), PersistentDataType.STRING, "mekanzirh");
+		meta.getPersistentDataContainer().set(shopKey(), PersistentDataType.STRING, "zirh_seti");
+		it.setItemMeta(meta);
+		return it;
+	}
+
+	private boolean hasFullSet(Player p) {
+		ItemStack[] arm = p.getInventory().getArmorContents();
+		for (ItemStack a : arm) {
+			if (a == null || !a.hasItemMeta()
+				|| !"mekanzirh".equals(a.getItemMeta().getPersistentDataContainer().get(itemKey(), PersistentDataType.STRING))) {
+				return false;
+			}
+		}
+		return arm.length == 4;
+	}
+
+	private ItemStack spawnerItem(EntityType t, String name, String id) {
+		ItemStack it = new ItemStack(Material.SPAWNER);
+		BlockStateMeta bm = (BlockStateMeta) it.getItemMeta();
+		CreatureSpawner cs = (CreatureSpawner) bm.getBlockState();
+		cs.setSpawnedType(t);
+		bm.setBlockState(cs);
+		bm.setDisplayName(color(name));
+		bm.setLore(List.of(color("&7Yere koy, canavar üretsin")));
+		bm.getPersistentDataContainer().set(shopKey(), PersistentDataType.STRING, id);
+		it.setItemMeta(bm);
+		return it;
+	}
+
+	private ItemStack extraDisplay(String id) {
+		ConfigurationSection cs = getConfig().getConfigurationSection("items." + id);
+		String name = cs == null ? id : cs.getString("name", id);
+		switch (id) {
+			case "zirh_seti": {
+				ItemStack it = armorPiece(Material.NETHERITE_CHESTPLATE, "Zırhı");
+				ItemMeta m = it.getItemMeta();
+				m.setDisplayName(color(name));
+				List<String> l = new ArrayList<>();
+				for (String x : cs == null ? List.<String>of() : cs.getStringList("lore")) {
+					l.add(color(x));
+				}
+				m.setLore(l);
+				it.setItemMeta(m);
+				return it;
+			}
+			case "sandik_kucuk":
+			case "sandik_buyuk": {
+				ItemStack it = new ItemStack(id.equals("sandik_buyuk") ? Material.ENDER_CHEST : Material.CHEST);
+				ItemMeta m = it.getItemMeta();
+				m.setDisplayName(color(name));
+				List<String> l = new ArrayList<>();
+				for (String x : cs == null ? List.<String>of() : cs.getStringList("lore")) {
+					l.add(color(x));
+				}
+				m.setLore(l);
+				it.setItemMeta(m);
+				return it;
+			}
+			case "spawner_inek":
+				return spawnerItem(EntityType.COW, name, id);
+			case "spawner_zombi":
+				return spawnerItem(EntityType.ZOMBIE, name, id);
+			case "spawner_iskelet":
+				return spawnerItem(EntityType.SKELETON, name, id);
+			case "spawner_orumcek":
+				return spawnerItem(EntityType.SPIDER, name, id);
+			default:
+				return null;
+		}
+	}
+
+	private void giveOrDrop(Player p, ItemStack it) {
+		for (ItemStack left : p.getInventory().addItem(it).values()) {
+			p.getWorld().dropItemNaturally(p.getLocation(), left);
+		}
+	}
+
+	private void buyExtra(Player p, String id) {
+		long price = itemPrice("extras", id);
+		UUID u = p.getUniqueId();
+		if (balance(u) < price) {
+			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(u));
+			return;
+		}
+		if (id.startsWith("sandik")) {
+			List<Reward> table = id.equals("sandik_buyuk") ? CRATE_BIG : CRATE_SMALL;
+			int total = 0;
+			for (Reward r : table) {
+				total += r.w();
+			}
+			int roll = new Random().nextInt(total);
+			Reward win = table.get(0);
+			for (Reward r : table) {
+				roll -= r.w();
+				if (roll < 0) {
+					win = r;
+					break;
+				}
+			}
+			setBalance(u, balance(u) - price);
+			if (win.money() > 0) {
+				setBalance(u, balance(u) + win.money());
+				msg(p, "&6Sandıktan çıktı: &e+" + win.money() + " Mekan Parası!");
+			} else {
+				giveOrDrop(p, new ItemStack(win.m(), win.amt()));
+				msg(p, "&6Sandıktan çıktı: &f" + win.amt() + "x " + win.m().name().toLowerCase(Locale.ROOT).replace('_', ' '));
+			}
+			p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
+			save();
+			return;
+		}
+		if (id.equals("zirh_seti")) {
+			setBalance(u, balance(u) - price);
+			giveOrDrop(p, armorPiece(Material.NETHERITE_HELMET, "Miğferi"));
+			giveOrDrop(p, armorPiece(Material.NETHERITE_CHESTPLATE, "Göğüslüğü"));
+			giveOrDrop(p, armorPiece(Material.NETHERITE_LEGGINGS, "Pantolonu"));
+			giveOrDrop(p, armorPiece(Material.NETHERITE_BOOTS, "Botları"));
+			save();
+			msg(p, "&aMekan Zırh Seti alındı! &7(-" + price + ")");
+			return;
+		}
+		ItemStack it = extraDisplay(id);
+		if (it == null) {
+			return;
+		}
+		setBalance(u, balance(u) - price);
+		giveOrDrop(p, it);
+		save();
+		msg(p, "&aSatın alındı: " + it.getItemMeta().getDisplayName() + " &7(-" + price + ")");
+	}
+
+	// ======== Oyuncu pazarı ========
+	private List<String> marketIds(UUID only) {
+		ConfigurationSection sec = data.getConfigurationSection("market");
+		List<String> ids = new ArrayList<>();
+		if (sec != null) {
+			for (String k : sec.getKeys(false)) {
+				if (only == null || only.toString().equals(sec.getString(k + ".seller"))) {
+					ids.add(k);
+				}
+			}
+		}
+		ids.sort((x, y) -> Long.compare(data.getLong("market." + y + ".t"), data.getLong("market." + x + ".t")));
+		return ids;
+	}
+
+	private void listHand(Player p, long price) {
+		ItemStack hand = p.getInventory().getItemInMainHand();
+		if (hand.getType().isAir()) {
+			msg(p, "&cElinde eşya yok.");
+			return;
+		}
+		if (price < 1 || price > 1_000_000_000L) {
+			msg(p, "&eKullanım: /pazar sat <fiyat>  &7(elindeki eşyanın hepsi bu fiyata satılır)");
+			return;
+		}
+		UUID u = p.getUniqueId();
+		if (marketIds(u).size() >= getConfig().getInt("market.max-per-player", 8)) {
+			msg(p, "&cEn fazla " + getConfig().getInt("market.max-per-player", 8) + " ilanın olabilir.");
+			return;
+		}
+		long id = data.getLong("market-next", 1L);
+		data.set("market-next", id + 1);
+		data.set("market." + id + ".seller", u.toString());
+		data.set("market." + id + ".name", p.getName());
+		data.set("market." + id + ".price", price);
+		data.set("market." + id + ".item", hand.clone());
+		data.set("market." + id + ".t", System.currentTimeMillis());
+		p.getInventory().setItemInMainHand(null);
+		save();
+		msg(p, "&aİlan verildi: &f" + hand.getAmount() + "x &7- &6" + price + " Mekan Parası &7(/pazar ile gör)");
+	}
+
+	private ItemStack listingStack(String id, boolean mine) {
+		ItemStack base = data.getItemStack("market." + id + ".item");
+		if (base == null) {
+			return null;
+		}
+		ItemStack it = base.clone();
+		ItemMeta m = it.getItemMeta();
+		List<String> lore = m.hasLore() ? new ArrayList<>(m.getLore()) : new ArrayList<>();
+		lore.add("");
+		lore.add(color("&7Satıcı: &f" + data.getString("market." + id + ".name", "?")));
+		lore.add(color("&7Fiyat: &6" + data.getLong("market." + id + ".price") + " Mekan Parası"));
+		lore.add(color(mine ? "&cTıkla: ilanı iptal et, eşyayı geri al" : "&eTıkla: satın al"));
+		m.setLore(lore);
+		it.setItemMeta(m);
+		return it;
+	}
+
+	private void openMarket(Player p, int page) {
+		List<String> ids = marketIds(null);
+		int pages = Math.max(1, (ids.size() + 44) / 45);
+		page = Math.max(0, Math.min(page, pages - 1));
+		Inventory inv = Bukkit.createInventory(new GuiHolder("market", "", page), 54, color("&6Oyuncu Pazarı &8(" + (page + 1) + "/" + pages + ")"));
+		fill(inv);
+		for (int i = 0; i < 45; i++) {
+			int idx = page * 45 + i;
+			ItemStack it = idx < ids.size() ? listingStack(ids.get(idx), false) : null;
+			inv.setItem(i, it);
+		}
+		inv.setItem(45, menuItem(Material.ARROW, "&e« Önceki"));
+		inv.setItem(48, menuItem(Material.CHEST, "&eİlanlarım", "&7Kendi ilanların", "", "&eTıkla"));
+		inv.setItem(49, menuItem(Material.BOOK, "&dEşya nasıl satılır?", "&7Eşyayı elinde tut ve yaz:", "&e/pazar sat <fiyat>",
+			"&7Satışta &f%" + (int) (getConfig().getDouble("market.tax", 0.05) * 100) + " &7vergi alınır."));
+		inv.setItem(52, menuItem(Material.ARROW, "&eAna Menü"));
+		inv.setItem(53, menuItem(Material.ARROW, "&eSonraki »"));
+		p.openInventory(inv);
+	}
+
+	private void openMyMarket(Player p) {
+		List<String> ids = marketIds(p.getUniqueId());
+		Inventory inv = Bukkit.createInventory(new GuiHolder("mymarket", "", 0), 54, color("&6İlanlarım"));
+		fill(inv);
+		for (int i = 0; i < 45 && i < ids.size(); i++) {
+			inv.setItem(i, listingStack(ids.get(i), true));
+		}
+		inv.setItem(49, menuItem(Material.BOOK, "&dİlan ver", "&7Eşyayı elinde tut:", "&e/pazar sat <fiyat>"));
+		inv.setItem(52, menuItem(Material.ARROW, "&ePazar"));
+		p.openInventory(inv);
+	}
+
+	private void marketClick(Player p, GuiHolder h, int slot) {
+		boolean mine = h.type.equals("mymarket");
+		if (slot == 52) {
+			if (mine) {
+				openMarket(p, 0);
+			} else {
+				openMenu(p);
+			}
+			return;
+		}
+		if (!mine && slot == 45) {
+			openMarket(p, h.page - 1);
+			return;
+		}
+		if (!mine && slot == 53) {
+			openMarket(p, h.page + 1);
+			return;
+		}
+		if (!mine && slot == 48) {
+			openMyMarket(p);
+			return;
+		}
+		if (slot < 0 || slot >= 45) {
+			return;
+		}
+		List<String> ids = marketIds(mine ? p.getUniqueId() : null);
+		int idx = (mine ? 0 : h.page * 45) + slot;
+		if (idx >= ids.size()) {
+			return;
+		}
+		String id = ids.get(idx);
+		ConfigurationSection sec = data.getConfigurationSection("market." + id);
+		if (sec == null) {
+			msg(p, "&cBu ilan artık yok.");
+			reopenMarket(p, mine, h.page);
+			return;
+		}
+		UUID seller = UUID.fromString(sec.getString("seller"));
+		ItemStack item = sec.getItemStack("item");
+		long price = sec.getLong("price");
+		if (item == null) {
+			data.set("market." + id, null);
+			return;
+		}
+		if (mine) {
+			data.set("market." + id, null);
+			save();
+			giveOrDrop(p, item);
+			msg(p, "&aİlan iptal edildi, eşya geri verildi.");
+			reopenMarket(p, true, 0);
+			return;
+		}
+		if (seller.equals(p.getUniqueId())) {
+			msg(p, "&7Kendi ilanın. İptal için &e/pazar ilanlarim&7.");
+			return;
+		}
+		UUID b = p.getUniqueId();
+		if (balance(b) < price) {
+			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(b));
+			return;
+		}
+		data.set("market." + id, null);
+		long net = price - (long) (price * getConfig().getDouble("market.tax", 0.05));
+		setBalance(b, balance(b) - price);
+		setBalance(seller, balance(seller) + net);
+		save();
+		giveOrDrop(p, item);
+		msg(p, "&aSatın alındı: &f" + item.getAmount() + "x &7(-" + price + ")");
+		Player sp = Bukkit.getPlayer(seller);
+		if (sp != null) {
+			msg(sp, "&aPazarda eşyan satıldı: &6+" + net + " Mekan Parası &7(" + p.getName() + ")");
+		}
+		reopenMarket(p, false, h.page);
+	}
+
+	private void reopenMarket(Player p, boolean mine, int page) {
+		if (mine) {
+			openMyMarket(p);
+		} else {
+			openMarket(p, page);
+		}
+	}
+
+	// ======== Silah yetenekleri ========
+	private final Map<String, Long> abilityCd = new HashMap<>();
+
+	private boolean cooldownOk(Player p, String key, long ms) {
+		String k = p.getUniqueId() + key;
+		long now = System.currentTimeMillis();
+		long until = abilityCd.getOrDefault(k, 0L);
+		if (now < until) {
+			p.sendActionBar(color("&7Yetenek hazır olmasına: &f" + fmt(until - now)));
+			return false;
+		}
+		abilityCd.put(k, now + ms);
+		return true;
+	}
+
+	@EventHandler
+	public void onAbility(PlayerInteractEvent e) {
+		if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) {
+			return;
+		}
+		Player p = e.getPlayer();
+		ItemStack tool = p.getInventory().getItemInMainHand();
+		if (tool.getType().isAir() || !tool.hasItemMeta()) {
+			return;
+		}
+		String tag = tool.getItemMeta().getPersistentDataContainer().get(itemKey(), PersistentDataType.STRING);
+		if ("thunder".equals(tag)) {
+			if (!cooldownOk(p, "thunder", getConfig().getLong("abilities.thunder-cooldown", 20L) * 1000L)) {
+				return;
+			}
+			int n = 0;
+			for (Entity en : p.getNearbyEntities(7, 4, 7)) {
+				if (en instanceof LivingEntity le && !(en instanceof Player pl && pl.getGameMode() != GameMode.SURVIVAL)) {
+					le.getWorld().strikeLightningEffect(le.getLocation());
+					le.damage(8.0, p);
+					n++;
+				}
+			}
+			p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, p.getLocation().add(0, 1, 0), 80, 3, 1, 3, 0.1);
+			p.sendActionBar(color("&eYıldırım Dalgası! &7(" + n + " hedef)"));
+		} else if ("flame".equals(tag)) {
+			if (!cooldownOk(p, "flame", getConfig().getLong("abilities.flame-cooldown", 15L) * 1000L)) {
+				return;
+			}
+			int n = 0;
+			for (Entity en : p.getNearbyEntities(6, 3, 6)) {
+				if (en instanceof LivingEntity le && !(en instanceof Player pl && pl.getGameMode() != GameMode.SURVIVAL)) {
+					le.setFireTicks(100);
+					le.damage(5.0, p);
+					le.setVelocity(le.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0).normalize().multiply(0.9).setY(0.4));
+					n++;
+				}
+			}
+			p.getWorld().spawnParticle(Particle.FLAME, p.getLocation().add(0, 1, 0), 120, 2.5, 0.6, 2.5, 0.03);
+			p.sendActionBar(color("&6Alev Dalgası! &7(" + n + " hedef)"));
+		}
+	}
+
+	@EventHandler
+	public void onShoot(EntityShootBowEvent e) {
+		if (!(e.getEntity() instanceof Player) || !(e.getProjectile() instanceof Arrow arrow)) {
+			return;
+		}
+		ItemStack bow = e.getBow();
+		if (bow != null && bow.hasItemMeta()
+			&& "explosive".equals(bow.getItemMeta().getPersistentDataContainer().get(itemKey(), PersistentDataType.STRING))) {
+			arrow.getPersistentDataContainer().set(itemKey(), PersistentDataType.STRING, "explosive");
+		}
+	}
+
+	@EventHandler
+	public void onArrowHit(ProjectileHitEvent e) {
+		if (!(e.getEntity() instanceof Arrow arrow)
+			|| !"explosive".equals(arrow.getPersistentDataContainer().get(itemKey(), PersistentDataType.STRING))) {
+			return;
+		}
+		Entity src = arrow.getShooter() instanceof Entity en ? en : null;
+		arrow.getWorld().createExplosion(arrow.getLocation(), 2.2f, false, false, src);
+		arrow.remove();
+	}
+
 
 	private static long parse(String s) {
 		try {

@@ -5,6 +5,18 @@ api-version: '1.21'
 author: Mahir
 description: Mahir'in Mekan mağazası. Para kazan, X-Ray gibi yetenekleri satın al.
 commands:
+  gunluk:
+    description: Günlük ödülünü al.
+    aliases: [daily, odul]
+    usage: /gunluk
+  gorev:
+    description: Günlük görevlerini gösterir.
+    aliases: [gorevler, quests]
+    usage: /gorev
+  pazar:
+    description: Oyuncu pazarı. /pazar sat <fiyat> elindeki eşyayı satışa koyar.
+    aliases: [ah, auction]
+    usage: /pazar [sat <fiyat> | ilanlarim]
   paket:
     description: Mahir'in Mekan kaynak paketini yeniden gönderir.
     aliases: [kaynakpaketi]
