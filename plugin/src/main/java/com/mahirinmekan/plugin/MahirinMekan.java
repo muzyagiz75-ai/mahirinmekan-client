@@ -448,6 +448,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		return it;
 	}
 
+	private NamespacedKey shopKey() {
+		return new NamespacedKey(this, "shop");
+	}
+
 	private NamespacedKey itemKey() {
 		return new NamespacedKey(this, "item");
 	}
@@ -528,6 +532,8 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (tag != null) {
 			m.getPersistentDataContainer().set(itemKey(), PersistentDataType.STRING, tag);
 		}
+		m.getPersistentDataContainer().set(shopKey(), PersistentDataType.STRING, id);
+		m.setCustomModelData(7351);
 		it.setItemMeta(m);
 		return it;
 	}
@@ -754,9 +760,45 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		}
 	}
 
+	// ---- Kaynak paketi ----
+	private static final String DEFAULT_PACK_URL =
+		"https://raw.githubusercontent.com/muzyagiz75-ai/mahirinmekan-client/main/resourcepack/MahirinMekanPack.zip";
+
+	private String packSha1() {
+		try (java.io.InputStream in = getResource("pack.sha1")) {
+			return in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+		} catch (IOException ex) {
+			return "";
+		}
+	}
+
+	private void sendPack(Player p) {
+		if (!getConfig().getBoolean("resource-pack.enabled", true)) {
+			return;
+		}
+		String url = getConfig().getString("resource-pack.url", "");
+		if (url == null || url.isBlank()) {
+			url = DEFAULT_PACK_URL;
+		}
+		String sha = getConfig().getString("resource-pack.sha1", "");
+		if (sha == null || sha.isBlank()) {
+			sha = packSha1();
+		}
+		try {
+			p.setResourcePack(url, sha);
+		} catch (Exception ex) {
+			getLogger().warning("Kaynak paketi gönderilemedi: " + ex.getMessage());
+		}
+	}
+
 	@EventHandler
 	public void onJoin(PlayerJoinEvent e) {
 		Player p = e.getPlayer();
+		getServer().getScheduler().runTaskLater(this, () -> {
+			if (p.isOnline()) {
+				sendPack(p);
+			}
+		}, 40L);
 		if (!active(p.getUniqueId(), "reach")) {
 			setReach(p, false);
 		}
@@ -982,6 +1024,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		switch (c) {
 			case "magaza" -> openShop(p);
 			case "menu" -> openMenu(p);
+			case "paket" -> {
+				sendPack(p);
+				msg(p, "&7Kaynak paketi gönderildi. Kabul et ve özel silahların görünümü gelsin.");
+			}
 			case "para" -> msg(p, "&7Bakiyen: &6" + balance(id) + " Mekan Parası");
 			case "pay" -> {
 				if (a.length < 2) {
@@ -1032,7 +1078,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 					msg(p, "&cElinde eşya yok.");
 					return true;
 				}
-				long unit = sellPrice(hand.getType());
+				long unit = unitPrice(hand);
 				if (unit < 0) {
 					msg(p, "&cBu eşya satılamıyor. &7/fiyatlar ile bak.");
 					return true;
@@ -1040,20 +1086,16 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				Material mt = hand.getType();
 				int count = 0;
 				if (a.length > 0 && a[0].equalsIgnoreCase("hepsi")) {
-					for (int i = 0; i < p.getInventory().getSize(); i++) {
+					for (int i = 0; i < p.getInventory().getStorageContents().length; i++) {
 						ItemStack it = p.getInventory().getItem(i);
-						if (it != null && it.getType() == mt && plain(it)) {
+						if (it != null && it.getType() == mt && unitPrice(it) == unit) {
 							count += it.getAmount();
 							p.getInventory().setItem(i, null);
 						}
 					}
-				} else if (plain(hand)) {
+				} else {
 					count = hand.getAmount();
 					p.getInventory().setItemInMainHand(null);
-				}
-				if (count <= 0) {
-					msg(p, "&cBu eşya satılamıyor (isimli/büyülü eşya).");
-					return true;
 				}
 				long total = unit * count;
 				setBalance(id, balance(id) + total);
@@ -1320,6 +1362,32 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			}
 		}
 		return m.isBlock() ? getConfig().getLong("block-default", 1L) : getConfig().getLong("item-default", 1L);
+	}
+
+	/** Bir eşyanın tanesinin satış fiyatı; satılamıyorsa -1. Mağaza eşyaları alış fiyatının bir kısmına, büyülüler ek değerle satılır. */
+	private long unitPrice(ItemStack it) {
+		if (it == null || it.getType().isAir()) {
+			return -1L;
+		}
+		if (it.hasItemMeta()) {
+			String sid = it.getItemMeta().getPersistentDataContainer().get(shopKey(), PersistentDataType.STRING);
+			if (sid != null) {
+				long buy = getConfig().getLong("items." + sid + ".price", 1000L);
+				return Math.max(1L, (long) (buy * getConfig().getDouble("shop-sell-ratio", 0.4)));
+			}
+		}
+		long base = sellPrice(it.getType());
+		if (base < 0) {
+			return -1L;
+		}
+		if (it.hasItemMeta() && it.getItemMeta().hasEnchants()) {
+			long lv = 0;
+			for (int l : it.getItemMeta().getEnchants().values()) {
+				lv += l;
+			}
+			base += lv * getConfig().getLong("enchant-bonus", 4L);
+		}
+		return base;
 	}
 
 	/** İsimsiz, büyüsüz, açıklamasız eşya (hasarlı alet/zırh serbest). */

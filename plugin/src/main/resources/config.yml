@@ -112,77 +112,86 @@ block-patterns:
 # Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
 # Her satın alım fiyatı artırır: price * (1 + price-step * son satın alım sayısı). Sayı 10 dakikada bir 1 azalır.
 price-step: 0.25
+# Mağaza eşyalarını geri satarken alış fiyatının oranı
+shop-sell-ratio: 0.4
+# Büyülü eşyada toplam büyü seviyesi başına ek satış değeri
+enchant-bonus: 4
+# Özel eşyaların görünümü için kaynak paketi. url boşsa varsayılan (GitHub) kullanılır.
+resource-pack:
+  enabled: true
+  url: ""
+  sha1: ""
 # Reach: normal menzile eklenen blok (varsayılan 3 + bonus)
 reach-bonus: 2.5
 perks:
   xray:
     name: "&bX-Ray (Maden Görüşü)"
-    price: 2500
+    price: 1500
     minutes: 5
     radius: 12
     max-ores: 150
   speed:
     name: "&aHız"
-    price: 600
+    price: 350
     minutes: 10
   haste:
     name: "&6Hızlı Kazma"
-    price: 800
+    price: 450
     minutes: 10
   fly:
     name: "&dFly (Uçuş)"
-    price: 3000
+    price: 1800
     minutes: 5
   reach:
     name: "&cReach (Uzun Menzil)"
-    price: 1800
+    price: 1000
     minutes: 5
   jump:
     name: "&aSüper Zıplama"
-    price: 500
+    price: 300
     minutes: 10
   strength:
     name: "&4Güç"
-    price: 1500
+    price: 900
     minutes: 5
   resist:
     name: "&9Direnç"
-    price: 1200
+    price: 700
     minutes: 5
   nofall:
     name: "&fDüşme Hasarı Yok"
-    price: 700
+    price: 400
     minutes: 10
   magnet:
     name: "&7Mıknatıs (Eşya Çeker)"
-    price: 900
+    price: 500
     minutes: 10
 
 # Özel silah ve aletler (büyüler kodda sabit). price = fiyat.
 items:
   mekan_kilici:
     name: "&c&lMekan Kılıcı"
-    price: 8000
+    price: 4500
     lore: ["&7Keskinlik 7, Yanık 2, Yağma 3", "&7Onarım ve Kırılmazlık"]
   simsek_kilici:
     name: "&e&lŞimşek Kılıcı"
-    price: 5000
+    price: 2800
     lore: ["&7Her vuruşta yıldırım düşer", "&7+4 ekstra hasar"]
   mekan_baltasi:
     name: "&4&lMekan Baltası"
-    price: 6000
+    price: 3500
     lore: ["&7Keskinlik 6, Verimlilik 5"]
   mekan_yayi:
     name: "&b&lMekan Yayı"
-    price: 4500
+    price: 2500
     lore: ["&7Güç 7, Geri Savurma 3, Alev", "&7Sonsuzluk"]
   kazma3:
     name: "&6&l3x3x3 Kazma"
-    price: 7000
+    price: 4000
     lore: ["&7Bir bloğu kırınca 3x3x3 alan kırar", "&7Verimlilik 6, Servet 3", "&8Çömelirsen (shift) tek blok kırar"]
   kurek3:
     name: "&6&l3x3x3 Kürek"
-    price: 4000
+    price: 2200
     lore: ["&7Bir bloğu kırınca 3x3x3 alan kırar", "&8Çömelirsen (shift) tek blok kırar"]
 
 # Dekorasyon blokları: material, amount (en fazla 64), price.
