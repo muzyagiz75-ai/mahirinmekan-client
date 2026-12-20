@@ -2,11 +2,15 @@
 """Mahir'in Mekan kaynak paketini üretir: 64x64 animasyonlu texture + model + item tanımları + zip + sha1.
 Kullanım: python3 resourcepack/tools/gen_pack.py   (repo kökünden). PREVIEW=1 ile preview.png da yazar."""
 import hashlib, io, json, math, os, zipfile
+import sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import icons as ic
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT_ZIP = os.path.join(ROOT, 'MahirinMekanPack.zip')
+ICON_FILE = os.path.join(ROOT, '..', 'plugin', 'src', 'main', 'resources', 'icons.txt')
 SHA_FILE = os.path.join(ROOT, '..', 'plugin', 'src', 'main', 'resources', 'pack.sha1')
 CMD = 7351
 K = 2                 # birim -> piksel
@@ -316,11 +320,29 @@ def main():
     # pack.png
     bg = Image.new('RGBA', (64, 64), (34, 20, 44, 255)); bg.alpha_composite(strips['mekan_kilici'][0][0])
     put('pack.png', png(bg))
-    simple = {'netherite_sword': 'mekan_kilici', 'diamond_sword': 'simsek_kilici', 'netherite_axe': 'mekan_baltasi',
-              'netherite_pickaxe': 'kazma3', 'netherite_shovel': 'kurek3'}
-    for vanilla, mine in simple.items():
-        put(f'assets/minecraft/items/{vanilla}.json',
-            jdump(override(f'minecraft:item/{vanilla}', model_entry(f'mekan:item/{mine}'))).encode())
+    # vanilla eşya tanımları: yalnızca özel model verisi olanları değiştirir, diğerleri aynen kalır
+    ov = {}   # eşya -> [(eşik, model)]
+    for vanilla, cmdv, mine in (('netherite_sword', CMD, 'mekan_kilici'), ('diamond_sword', CMD, 'simsek_kilici'),
+                                ('netherite_axe', CMD, 'mekan_baltasi'), ('netherite_pickaxe', CMD, 'kazma3'),
+                                ('netherite_shovel', CMD, 'kurek3')):
+        ov.setdefault(vanilla, []).append((cmdv, f'mekan:item/{mine}'))
+    kinds = {}
+    lines = []
+    for i, (key, mat, label, glyph, c1, c2, kind) in enumerate(ic.ICONS):
+        put(f'assets/mekan/textures/item/icon_{key}.png', png(ic.badge(glyph, c1, c2)))
+        put(f'assets/mekan/models/item/icon_{key}.json',
+            jdump({"parent": "minecraft:item/generated", "textures": {"layer0": f"mekan:item/icon_{key}"}}).encode())
+        ov.setdefault(mat.lower(), []).append((ic.cmd(i), f'mekan:item/icon_{key}'))
+        kinds[mat.lower()] = kind
+        lines.append(f'{mat}|{label}|{ic.cmd(i)}')
+    open(ICON_FILE, 'w', encoding='utf8').write('\n'.join(lines) + '\n')
+    for vanilla, entries in ov.items():
+        base = f"minecraft:{'block' if kinds.get(vanilla) == 'block' else 'item'}/{vanilla}"
+        entries.sort()
+        put(f'assets/minecraft/items/{vanilla}.json', jdump({"model": {
+            "type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
+            "fallback": model_entry(base),
+            "entries": [{"threshold": t, "model": model_entry(m)} for t, m in entries]}}).encode())
     custom_bow = {"type": "minecraft:condition", "property": "minecraft:using_item",
         "on_false": model_entry("mekan:item/mekan_yayi"),
         "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": 0.05,

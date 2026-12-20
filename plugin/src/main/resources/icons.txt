@@ -1,0 +1,32 @@
+EMERALD|Mağaza|7400
+GOLD_INGOT|Bakiyem|7401
+GOLD_INGOT|Bakiyen|7402
+GOLD_INGOT|Senin bakiyen|7403
+NETHER_STAR|En Zenginler|7404
+NETHER_STAR|Yetenekler|7405
+BOOK|Fiyatlar|7406
+BARREL|Eşya Sat|7407
+ENDER_EYE|Yeteneklerim|7408
+PAPER|Para Gönder|7409
+MAP|Kaynak Paketi|7410
+COMMAND_BLOCK|Yönetici Paneli|7411
+PRISMARINE_CRYSTALS|Günlük Ödül|7412
+WRITABLE_BOOK|Günlük Görevler|7413
+HOPPER|Oyuncu Pazarı|7414
+SEA_LANTERN|Dekorasyon|7415
+NETHERITE_SWORD|Özel Silahlar|7416
+NETHERITE_PICKAXE|Aletler|7417
+TOTEM_OF_UNDYING|Özel Eşyalar|7418
+ARROW|« Önceki|7419
+ARROW|Sonraki »|7420
+ARROW||7421
+DIAMOND|perk:xray|7422
+STICK|perk:reach|7423
+FEATHER|perk:fly|7424
+SUGAR|perk:speed|7425
+GOLDEN_PICKAXE|perk:haste|7426
+RABBIT_FOOT|perk:jump|7427
+IRON_SWORD|perk:strength|7428
+NAUTILUS_SHELL|perk:resist|7429
+SLIME_BALL|perk:nofall|7430
+IRON_INGOT|perk:magnet|7431

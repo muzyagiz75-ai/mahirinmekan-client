@@ -94,7 +94,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		PERKS.put("haste", Material.GOLDEN_PICKAXE);
 		PERKS.put("jump", Material.RABBIT_FOOT);
 		PERKS.put("strength", Material.IRON_SWORD);
-		PERKS.put("resist", Material.SHIELD);
+		PERKS.put("resist", Material.NAUTILUS_SHELL);
 		PERKS.put("nofall", Material.SLIME_BALL);
 		PERKS.put("magnet", Material.IRON_INGOT);
 	}
@@ -155,6 +155,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	@Override
 	public void onEnable() {
 		saveDefaultConfig();
+		loadIcons();
 		dataFile = new File(getDataFolder(), "data.yml");
 		data = YamlConfiguration.loadConfiguration(dataFile);
 		getServer().getPluginManager().registerEvents(this, this);
@@ -318,6 +319,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			meta.setLore(lore);
 			it.setItemMeta(meta);
 			if (si < SLOTS.length) {
+				perkIcon(it, id);
 				inv.setItem(SLOTS[si++], it);
 			}
 		}
@@ -345,7 +347,56 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			l.add(color(x));
 		}
 		meta.setLore(l);
+		String plain = ChatColor.stripColor(color(name));
+		for (IconDef d : iconDefs) {
+			if (d.mat == m && !d.label.startsWith("perk:") && plain.startsWith(d.label)) {
+				meta.setCustomModelData(d.cmd);
+				break;
+			}
+		}
 		it.setItemMeta(meta);
+		return it;
+	}
+
+	private record IconDef(Material mat, String label, int cmd) {
+	}
+
+	private final List<IconDef> iconDefs = new ArrayList<>();
+	private final Map<String, Integer> perkIcons = new HashMap<>();
+
+	private void loadIcons() {
+		try (java.io.InputStream in = getResource("icons.txt")) {
+			if (in == null) {
+				return;
+			}
+			for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+				String[] t = line.trim().split("\\|", -1);
+				if (t.length != 3) {
+					continue;
+				}
+				Material mt = Material.matchMaterial(t[0]);
+				if (mt == null) {
+					continue;
+				}
+				int c = Integer.parseInt(t[2]);
+				if (t[1].startsWith("perk:")) {
+					perkIcons.put(t[1].substring(5), c);
+				} else {
+					iconDefs.add(new IconDef(mt, t[1], c));
+				}
+			}
+		} catch (IOException | NumberFormatException ex) {
+			getLogger().warning("icons.txt okunamadı: " + ex.getMessage());
+		}
+	}
+
+	private ItemStack perkIcon(ItemStack it, String id) {
+		Integer c = perkIcons.get(id);
+		if (c != null) {
+			ItemMeta m = it.getItemMeta();
+			m.setCustomModelData(c);
+			it.setItemMeta(m);
+		}
 		return it;
 	}
 
@@ -356,7 +407,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		inv.setItem(11, menuItem(Material.GOLD_INGOT, "&6Bakiyem", "&7Mekan Parası: &f" + balance(p.getUniqueId()), "", "&eTıkla: sohbete yaz"));
 		inv.setItem(12, menuItem(Material.NETHER_STAR, "&bEn Zenginler", "&7İlk 10 oyuncu", "", "&eTıkla"));
 		inv.setItem(13, menuItem(Material.BOOK, "&dFiyatlar", "&7Neyin kaç para ettiği", "", "&eTıkla"));
-		inv.setItem(14, menuItem(Material.CHEST, "&eEşya Sat", "&7Eşyaları koy, onayla, para kazan", "", "&eTıkla"));
+		inv.setItem(14, menuItem(Material.BARREL, "&eEşya Sat", "&7Eşyaları koy, onayla, para kazan", "", "&eTıkla"));
 		inv.setItem(15, menuItem(Material.ENDER_EYE, "&5Yeteneklerim", "&7Aktif yetenekler ve süreler", "", "&eTıkla"));
 		inv.setItem(16, menuItem(Material.PAPER, "&fPara Gönder", "&7Oyuncu seç, miktar seç", "", "&eTıkla"));
 		inv.setItem(20, menuItem(Material.MAP, "&3Kaynak Paketi", "&7Özel silah görünümlerini yükler", "", "&eTıkla"));
@@ -480,7 +531,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		for (Map.Entry<String, Material> en : PERKS.entrySet()) {
 			if (active(u, en.getKey()) && n < SLOTS.length) {
 				String nm = getConfig().getString("perks." + en.getKey() + ".name", en.getKey());
-				inv.setItem(SLOTS[n++], menuItem(en.getValue(), nm, "&7Kalan: &f" + fmt(expiry(u, en.getKey()) - System.currentTimeMillis())));
+				inv.setItem(SLOTS[n++], perkIcon(menuItem(en.getValue(), nm, "&7Kalan: &f" + fmt(expiry(u, en.getKey()) - System.currentTimeMillis())), en.getKey()));
 			}
 		}
 		if (n == 0) {
@@ -685,7 +736,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				break;
 			}
 			String nm = getConfig().getString("perks." + en.getKey() + ".name", en.getKey());
-			inv.setItem(SLOTS[n++] + 9, menuItem(en.getValue(), nm, "&7Oyuncuya ver (" + getConfig().getInt("perks." + en.getKey() + ".minutes", 5) + " dk)", "&eTıkla"));
+			inv.setItem(SLOTS[n++] + 9, perkIcon(menuItem(en.getValue(), nm, "&7Oyuncuya ver (" + getConfig().getInt("perks." + en.getKey() + ".minutes", 5) + " dk)", "&eTıkla"), en.getKey()));
 		}
 		inv.setItem(46, menuItem(Material.TNT_MINECART, "&cYetenekleri sıfırla", "&eTıkla"));
 		inv.setItem(48, menuItem(Material.CLOCK, "&eFiyat artışını sıfırla", "&eTıkla"));
