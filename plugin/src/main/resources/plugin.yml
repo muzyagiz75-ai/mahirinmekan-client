@@ -39,9 +39,9 @@ commands:
     aliases: [perklerim]
     usage: /yeteneklerim
   sat:
-    description: Elindeki eşyayı satar. /sat hepsi = envanterdeki aynı eşyaların hepsi.
+    description: Elindeki eşyayı satar. /sat = satış menüsü, /sat el = elindeki, /sat hepsi = envanterdeki aynı eşyaların hepsi.
     aliases: [sell]
-    usage: /sat [hepsi]
+    usage: /sat (menü) | /sat el | /sat hepsi
   fiyatlar:
     description: Satış fiyatlarını listeler.
     usage: /fiyatlar

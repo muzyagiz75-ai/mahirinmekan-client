@@ -36,6 +36,9 @@ import org.bukkit.entity.Entity;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -153,6 +156,9 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		}
 		for (Player pl : Bukkit.getOnlinePlayers()) {
 			setReach(pl, false);
+			if (pl.getOpenInventory().getTopInventory().getHolder() instanceof GuiHolder gh && gh.type.equals("sell")) {
+				giveBackSell(pl, pl.getOpenInventory().getTopInventory());
+			}
 		}
 		save();
 	}
@@ -331,14 +337,20 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	private void openMenu(Player p) {
-		Inventory inv = Bukkit.createInventory(new MenuHolder(), 27, color("&6&lMahir'in Mekan"));
-		inv.setItem(10, menuItem(Material.EMERALD, "&aMağaza", "&7X-Ray, Reach, Fly ve daha fazlası", "", "&e/magaza"));
-		inv.setItem(11, menuItem(Material.GOLD_INGOT, "&6Bakiyem", "&7Mekan Parası: &f" + balance(p.getUniqueId()), "", "&e/para"));
-		inv.setItem(12, menuItem(Material.NETHER_STAR, "&bEn Zenginler", "&7İlk 10 oyuncu", "", "&e/baltop"));
-		inv.setItem(13, menuItem(Material.BOOK, "&dFiyatlar", "&7Neyin kaç para ettiği", "", "&e/fiyatlar"));
-		inv.setItem(14, menuItem(Material.CHEST, "&eHepsini Sat", "&7Elindeki eşyanın hepsini satar", "", "&e/sat hepsi"));
-		inv.setItem(15, menuItem(Material.ENDER_EYE, "&5Yeteneklerim", "&7Aktif yetenekler ve süreler", "", "&e/yeteneklerim"));
-		inv.setItem(16, menuItem(Material.PAPER, "&fPara Gönder", "&7Sohbette yaz:", "&e/pay <oyuncu> <miktar>"));
+		Inventory inv = Bukkit.createInventory(new MenuHolder(), 36, color("&6&lMahir'in Mekan"));
+		fill(inv);
+		inv.setItem(10, menuItem(Material.EMERALD, "&aMağaza", "&7Yetenekler, silahlar, aletler, dekor", "", "&eTıkla"));
+		inv.setItem(11, menuItem(Material.GOLD_INGOT, "&6Bakiyem", "&7Mekan Parası: &f" + balance(p.getUniqueId()), "", "&eTıkla: sohbete yaz"));
+		inv.setItem(12, menuItem(Material.NETHER_STAR, "&bEn Zenginler", "&7İlk 10 oyuncu", "", "&eTıkla"));
+		inv.setItem(13, menuItem(Material.BOOK, "&dFiyatlar", "&7Neyin kaç para ettiği", "", "&eTıkla"));
+		inv.setItem(14, menuItem(Material.CHEST, "&eEşya Sat", "&7Eşyaları koy, onayla, para kazan", "", "&eTıkla"));
+		inv.setItem(15, menuItem(Material.ENDER_EYE, "&5Yeteneklerim", "&7Aktif yetenekler ve süreler", "", "&eTıkla"));
+		inv.setItem(16, menuItem(Material.PAPER, "&fPara Gönder", "&7Oyuncu seç, miktar seç", "", "&eTıkla"));
+		inv.setItem(20, menuItem(Material.MAP, "&3Kaynak Paketi", "&7Özel silah görünümlerini yükler", "", "&eTıkla"));
+		if (p.hasPermission("mekan.admin")) {
+			inv.setItem(24, menuItem(Material.COMMAND_BLOCK, "&cYönetici Paneli", "&7Para ver/al, yetenek ver, sıfırla", "", "&eTıkla"));
+		}
+		inv.setItem(31, menuItem(Material.BARRIER, "&cKapat"));
 		p.openInventory(inv);
 	}
 
@@ -351,22 +363,437 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != e.getView().getTopInventory()) {
 			return;
 		}
-		String cmd = switch (e.getSlot()) {
-			case 10 -> "magaza";
-			case 11 -> "para";
-			case 12 -> "baltop";
-			case 13 -> "fiyatlar";
-			case 14 -> "sat hepsi";
-			case 15 -> "yeteneklerim";
-			default -> null;
-		};
-		if (cmd == null) {
+		switch (e.getSlot()) {
+			case 10 -> openShop(p);
+			case 11 -> {
+				p.closeInventory();
+				msg(p, "&7Bakiyen: &6" + balance(p.getUniqueId()) + " Mekan Parası");
+			}
+			case 12 -> openBaltop(p);
+			case 13 -> openPrices(p, 0);
+			case 14 -> openSell(p);
+			case 15 -> openActive(p);
+			case 16 -> openPayList(p, 0);
+			case 20 -> {
+				p.closeInventory();
+				sendPack(p);
+				msg(p, "&7Kaynak paketi gönderildi, kabul et.");
+			}
+			case 24 -> {
+				if (p.hasPermission("mekan.admin")) {
+					openAdminList(p, 0);
+				}
+			}
+			case 31 -> p.closeInventory();
+			default -> {
+			}
+		}
+	}
+
+	// ---- Genel menüler (baltop, fiyatlar, sat, para gönder, yönetici) ----
+	private static final class GuiHolder implements InventoryHolder {
+		final String type;
+		final String arg;
+		final int page;
+
+		GuiHolder(String type, String arg, int page) {
+			this.type = type;
+			this.arg = arg;
+			this.page = page;
+		}
+
+		@Override
+		public Inventory getInventory() {
+			return null;
+		}
+	}
+
+	private void fill(Inventory inv) {
+		ItemStack pane = menuItem(Material.GRAY_STAINED_GLASS_PANE, " ");
+		for (int i = 0; i < inv.getSize(); i++) {
+			inv.setItem(i, pane);
+		}
+	}
+
+	private ItemStack head(OfflinePlayer op, String name, String... lore) {
+		ItemStack it = new ItemStack(Material.PLAYER_HEAD);
+		SkullMeta m = (SkullMeta) it.getItemMeta();
+		m.setOwningPlayer(op);
+		m.setDisplayName(color(name));
+		List<String> l = new ArrayList<>();
+		for (String x : lore) {
+			l.add(color(x));
+		}
+		m.setLore(l);
+		it.setItemMeta(m);
+		return it;
+	}
+
+	private static final int[] TOP_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21};
+
+	private void openBaltop(Player p) {
+		Inventory inv = Bukkit.createInventory(new GuiHolder("baltop", "", 0), 36, color("&6En Zengin Oyuncular"));
+		fill(inv);
+		ConfigurationSection sec = data.getConfigurationSection("balance");
+		if (sec != null) {
+			List<Map.Entry<String, Object>> es = new ArrayList<>(sec.getValues(false).entrySet());
+			es.sort((x, y) -> Long.compare(((Number) y.getValue()).longValue(), ((Number) x.getValue()).longValue()));
+			for (int r = 0; r < es.size() && r < TOP_SLOTS.length; r++) {
+				OfflinePlayer op = Bukkit.getOfflinePlayer(UUID.fromString(es.get(r).getKey()));
+				String nm = op.getName() == null ? "?" : op.getName();
+				inv.setItem(TOP_SLOTS[r], head(op, "&e#" + (r + 1) + " &f" + nm, "&7Bakiye: &6" + ((Number) es.get(r).getValue()).longValue()));
+			}
+		}
+		inv.setItem(31, menuItem(Material.GOLD_INGOT, "&6Senin bakiyen: &f" + balance(p.getUniqueId())));
+		inv.setItem(35, menuItem(Material.ARROW, "&eAna Menü"));
+		p.openInventory(inv);
+	}
+
+	private void openActive(Player p) {
+		Inventory inv = Bukkit.createInventory(new GuiHolder("active", "", 0), 27, color("&5Aktif Yeteneklerim"));
+		fill(inv);
+		UUID u = p.getUniqueId();
+		int n = 0;
+		for (Map.Entry<String, Material> en : PERKS.entrySet()) {
+			if (active(u, en.getKey()) && n < SLOTS.length) {
+				String nm = getConfig().getString("perks." + en.getKey() + ".name", en.getKey());
+				inv.setItem(SLOTS[n++], menuItem(en.getValue(), nm, "&7Kalan: &f" + fmt(expiry(u, en.getKey()) - System.currentTimeMillis())));
+			}
+		}
+		if (n == 0) {
+			inv.setItem(13, menuItem(Material.BARRIER, "&7Aktif yeteneğin yok", "&eMağazadan alabilirsin"));
+		}
+		inv.setItem(18, menuItem(Material.EMERALD, "&aMağaza"));
+		inv.setItem(26, menuItem(Material.ARROW, "&eAna Menü"));
+		p.openInventory(inv);
+	}
+
+	private void openPrices(Player p, int page) {
+		ConfigurationSection sec = getConfig().getConfigurationSection("sell");
+		List<String> keys = sec == null ? new ArrayList<>() : new ArrayList<>(sec.getKeys(false));
+		int pages = Math.max(1, (keys.size() + 44) / 45);
+		page = Math.max(0, Math.min(page, pages - 1));
+		Inventory inv = Bukkit.createInventory(new GuiHolder("prices", "", page), 54, color("&dFiyatlar &8(" + (page + 1) + "/" + pages + ")"));
+		fill(inv);
+		for (int i = 0; i < 45; i++) {
+			int idx = page * 45 + i;
+			if (idx >= keys.size()) {
+				break;
+			}
+			Material m = Material.matchMaterial(keys.get(idx));
+			if (m == null || !m.isItem()) {
+				continue;
+			}
+			inv.setItem(i, menuItem(m, "&f" + keys.get(idx).toLowerCase(Locale.ROOT).replace('_', ' '), "&7Tanesi: &6" + sec.getLong(keys.get(idx))));
+		}
+		inv.setItem(45, menuItem(Material.ARROW, "&e« Önceki"));
+		inv.setItem(49, menuItem(Material.BOOK, "&dBilgi", "&7Listede olmayan her eşya da satılır:",
+			"&7blok &6" + getConfig().getLong("block-default", 1L) + "&7, diğer &6" + getConfig().getLong("item-default", 1L),
+			"&7Tek eşya: &e/fiyatlar <eşya>"));
+		inv.setItem(52, menuItem(Material.ARROW, "&eAna Menü"));
+		inv.setItem(53, menuItem(Material.ARROW, "&eSonraki »"));
+		p.openInventory(inv);
+	}
+
+	// Sat menüsü: 0-44 serbest, alt satır kontrol
+	private void openSell(Player p) {
+		Inventory inv = Bukkit.createInventory(new GuiHolder("sell", "", 0), 54, color("&aSat: eşyaları koy, onayla"));
+		ItemStack pane = menuItem(Material.GRAY_STAINED_GLASS_PANE, " ");
+		for (int i = 45; i < 54; i++) {
+			inv.setItem(i, pane);
+		}
+		inv.setItem(45, menuItem(Material.RED_STAINED_GLASS_PANE, "&cİptal", "&7Eşyalar sana geri verilir"));
+		refreshSell(inv);
+		p.openInventory(inv);
+	}
+
+	private long sellTotal(Inventory inv) {
+		long t = 0;
+		for (int i = 0; i < 45; i++) {
+			ItemStack it = inv.getItem(i);
+			long u = unitPrice(it);
+			if (it != null && u >= 0) {
+				t += u * it.getAmount();
+			}
+		}
+		return t;
+	}
+
+	private void refreshSell(Inventory inv) {
+		inv.setItem(49, menuItem(Material.LIME_STAINED_GLASS_PANE, "&aSat (onayla)", "&7Toplam: &6" + sellTotal(inv) + " Mekan Parası",
+			"&8Fiyatı olmayan eşya geri verilir", "", "&eTıkla"));
+	}
+
+	private void doSell(Player p, Inventory inv) {
+		long total = 0;
+		int count = 0;
+		for (int i = 0; i < 45; i++) {
+			ItemStack it = inv.getItem(i);
+			long u = unitPrice(it);
+			if (it != null && u >= 0) {
+				total += u * it.getAmount();
+				count += it.getAmount();
+				inv.setItem(i, null);
+			}
+		}
+		if (count > 0) {
+			setBalance(p.getUniqueId(), balance(p.getUniqueId()) + total);
+			save();
+			msg(p, "&a" + count + " adet satıldı: &6+" + total + " Mekan Parası");
+		} else {
+			msg(p, "&7Satılacak eşya yok.");
+		}
+		p.closeInventory();
+	}
+
+	private void giveBackSell(Player p, Inventory inv) {
+		for (int i = 0; i < 45; i++) {
+			ItemStack it = inv.getItem(i);
+			if (it != null && !it.getType().isAir()) {
+				inv.setItem(i, null);
+				for (ItemStack left : p.getInventory().addItem(it).values()) {
+					p.getWorld().dropItemNaturally(p.getLocation(), left);
+				}
+			}
+		}
+	}
+
+	@EventHandler
+	public void onSellClose(InventoryCloseEvent e) {
+		if (e.getInventory().getHolder() instanceof GuiHolder h && h.type.equals("sell") && e.getPlayer() instanceof Player p) {
+			giveBackSell(p, e.getInventory());
+		}
+	}
+
+	@EventHandler
+	public void onSellDrag(InventoryDragEvent e) {
+		if (e.getInventory().getHolder() instanceof GuiHolder h && h.type.equals("sell")) {
+			for (int raw : e.getRawSlots()) {
+				if (raw >= 45 && raw < 54) {
+					e.setCancelled(true);
+					return;
+				}
+			}
+			Inventory inv = e.getInventory();
+			getServer().getScheduler().runTask(this, () -> refreshSell(inv));
+		}
+	}
+
+	private void openPayList(Player p, int page) {
+		List<Player> pl = new ArrayList<>();
+		for (Player o : Bukkit.getOnlinePlayers()) {
+			if (!o.equals(p)) {
+				pl.add(o);
+			}
+		}
+		int pages = Math.max(1, (pl.size() + 44) / 45);
+		page = Math.max(0, Math.min(page, pages - 1));
+		Inventory inv = Bukkit.createInventory(new GuiHolder("paylist", "", page), 54, color("&fPara Gönder: oyuncu seç"));
+		fill(inv);
+		for (int i = 0; i < 45; i++) {
+			int idx = page * 45 + i;
+			if (idx >= pl.size()) {
+				inv.setItem(i, null);
+				continue;
+			}
+			inv.setItem(i, head(pl.get(idx), "&f" + pl.get(idx).getName(), "&eSeçmek için tıkla"));
+		}
+		if (pl.isEmpty()) {
+			inv.setItem(22, menuItem(Material.BARRIER, "&7Başka oyuncu çevrimiçi değil"));
+		}
+		inv.setItem(45, menuItem(Material.ARROW, "&e« Önceki"));
+		inv.setItem(49, menuItem(Material.GOLD_INGOT, "&6Bakiyen: &f" + balance(p.getUniqueId())));
+		inv.setItem(52, menuItem(Material.ARROW, "&eAna Menü"));
+		inv.setItem(53, menuItem(Material.ARROW, "&eSonraki »"));
+		p.openInventory(inv);
+	}
+
+	private static final long[] PAY_AMOUNTS = {100, 500, 1000, 5000, 10000, 25000, 50000};
+
+	private void openPayAmount(Player p, String target) {
+		Inventory inv = Bukkit.createInventory(new GuiHolder("payamt", target, 0), 27, color("&fGönder: &e" + target));
+		fill(inv);
+		for (int i = 0; i < PAY_AMOUNTS.length; i++) {
+			Material m = i < 3 ? Material.GOLD_NUGGET : i < 5 ? Material.GOLD_INGOT : Material.GOLD_BLOCK;
+			inv.setItem(10 + i, menuItem(m, "&6" + PAY_AMOUNTS[i] + " Mekan Parası", "&eTıkla: gönder"));
+		}
+		inv.setItem(22, menuItem(Material.GOLD_INGOT, "&6Bakiyen: &f" + balance(p.getUniqueId())));
+		inv.setItem(18, menuItem(Material.ARROW, "&eOyuncu listesi"));
+		p.openInventory(inv);
+	}
+
+	private void openAdminList(Player p, int page) {
+		List<Player> pl = new ArrayList<>(Bukkit.getOnlinePlayers());
+		int pages = Math.max(1, (pl.size() + 44) / 45);
+		page = Math.max(0, Math.min(page, pages - 1));
+		Inventory inv = Bukkit.createInventory(new GuiHolder("adminlist", "", page), 54, color("&cYönetici: oyuncu seç"));
+		fill(inv);
+		for (int i = 0; i < 45; i++) {
+			int idx = page * 45 + i;
+			if (idx >= pl.size()) {
+				inv.setItem(i, null);
+				continue;
+			}
+			inv.setItem(i, head(pl.get(idx), "&f" + pl.get(idx).getName(), "&7Bakiye: &6" + balance(pl.get(idx).getUniqueId()), "&eYönetmek için tıkla"));
+		}
+		inv.setItem(45, menuItem(Material.ARROW, "&e« Önceki"));
+		inv.setItem(48, menuItem(Material.GOLD_BLOCK, "&6Herkese 1000 ver", "&7Çevrimiçi herkese", "", "&eTıkla"));
+		inv.setItem(52, menuItem(Material.ARROW, "&eAna Menü"));
+		inv.setItem(53, menuItem(Material.ARROW, "&eSonraki »"));
+		p.openInventory(inv);
+	}
+
+	private static final long[] ADMIN_MONEY = {1000, 10000, 100000, -1000, -10000};
+
+	private void openAdminPanel(Player p, String target) {
+		Inventory inv = Bukkit.createInventory(new GuiHolder("adminpanel", target, 0), 54, color("&cYönetici: &f" + target));
+		fill(inv);
+		OfflinePlayer t = target(target);
+		long bal = t == null ? 0 : balance(t.getUniqueId());
+		inv.setItem(4, t == null ? menuItem(Material.BARRIER, "&cOyuncu yok") : head(t, "&f" + target, "&7Bakiye: &6" + bal));
+		for (int i = 0; i < ADMIN_MONEY.length; i++) {
+			long v = ADMIN_MONEY[i];
+			inv.setItem(i < 3 ? 1 + i : 5 + (i - 3), menuItem(v > 0 ? Material.LIME_DYE : Material.RED_DYE, (v > 0 ? "&a+" : "&c") + v + " para", "&eTıkla"));
+		}
+		int n = 0;
+		for (Map.Entry<String, Material> en : PERKS.entrySet()) {
+			if (n >= SLOTS.length) {
+				break;
+			}
+			String nm = getConfig().getString("perks." + en.getKey() + ".name", en.getKey());
+			inv.setItem(SLOTS[n++] + 9, menuItem(en.getValue(), nm, "&7Oyuncuya ver (" + getConfig().getInt("perks." + en.getKey() + ".minutes", 5) + " dk)", "&eTıkla"));
+		}
+		inv.setItem(46, menuItem(Material.TNT_MINECART, "&cYetenekleri sıfırla", "&eTıkla"));
+		inv.setItem(48, menuItem(Material.CLOCK, "&eFiyat artışını sıfırla", "&eTıkla"));
+		inv.setItem(50, menuItem(Material.TNT, "&4Tamamen sıfırla", "&7Para + yetenek + fiyat", "&eTıkla"));
+		inv.setItem(52, menuItem(Material.ARROW, "&eOyuncu listesi"));
+		p.openInventory(inv);
+	}
+
+	@EventHandler
+	public void onGuiClick(InventoryClickEvent e) {
+		if (!(e.getView().getTopInventory().getHolder() instanceof GuiHolder h) || !(e.getWhoClicked() instanceof Player p)) {
 			return;
 		}
-		if (!cmd.equals("magaza")) {
-			p.closeInventory();
+		boolean top = e.getClickedInventory() == e.getView().getTopInventory();
+		if (h.type.equals("sell")) {
+			Inventory inv = e.getView().getTopInventory();
+			if (top && e.getSlot() >= 45) {
+				e.setCancelled(true);
+				if (e.getSlot() == 49) {
+					doSell(p, inv);
+				} else if (e.getSlot() == 45) {
+					p.closeInventory();
+				}
+				return;
+			}
+			if (e.getAction() == org.bukkit.event.inventory.InventoryAction.COLLECT_TO_CURSOR) {
+				e.setCancelled(true);
+				return;
+			}
+			getServer().getScheduler().runTask(this, () -> refreshSell(inv));
+			return;
 		}
-		p.performCommand(cmd);
+		e.setCancelled(true);
+		if (!top) {
+			return;
+		}
+		int slot = e.getSlot();
+		ItemStack cur = e.getCurrentItem();
+		switch (h.type) {
+			case "baltop" -> {
+				if (a.length == 0) {
+					openBaltop(p);
+					return true;
+				}
+				if (slot == 35) {
+					openMenu(p);
+				}
+			}
+			case "active" -> {
+				if (slot == 18) {
+					openShop(p);
+				} else if (slot == 26) {
+					openMenu(p);
+				}
+			}
+			case "prices" -> {
+				if (slot == 45) {
+					openPrices(p, h.page - 1);
+				} else if (slot == 53) {
+					openPrices(p, h.page + 1);
+				} else if (slot == 52) {
+					openMenu(p);
+				}
+			}
+			case "paylist" -> {
+				if (slot == 45) {
+					openPayList(p, h.page - 1);
+				} else if (slot == 53) {
+					openPayList(p, h.page + 1);
+				} else if (slot == 52) {
+					openMenu(p);
+				} else if (slot < 45 && cur != null && cur.getType() == Material.PLAYER_HEAD) {
+					openPayAmount(p, ChatColor.stripColor(cur.getItemMeta().getDisplayName()));
+				}
+			}
+			case "payamt" -> {
+				if (slot == 18) {
+					openPayList(p, 0);
+				} else if (slot >= 10 && slot < 10 + PAY_AMOUNTS.length) {
+					p.performCommand("pay " + h.arg + " " + PAY_AMOUNTS[slot - 10]);
+					getServer().getScheduler().runTask(this, () -> openPayAmount(p, h.arg));
+				}
+			}
+			case "adminlist" -> {
+				if (!p.hasPermission("mekan.admin")) {
+					return;
+				}
+				if (slot == 45) {
+					openAdminList(p, h.page - 1);
+				} else if (slot == 53) {
+					openAdminList(p, h.page + 1);
+				} else if (slot == 52) {
+					openMenu(p);
+				} else if (slot == 48) {
+					p.performCommand("mekanadmin hepsinever 1000");
+				} else if (slot < 45 && cur != null && cur.getType() == Material.PLAYER_HEAD) {
+					openAdminPanel(p, ChatColor.stripColor(cur.getItemMeta().getDisplayName()));
+				}
+			}
+			case "adminpanel" -> {
+				if (!p.hasPermission("mekan.admin")) {
+					return;
+				}
+				String t = h.arg;
+				List<String> ids = new ArrayList<>(PERKS.keySet());
+				int moneyIdx = slot >= 1 && slot <= 3 ? slot - 1 : slot >= 5 && slot <= 6 ? 3 + (slot - 5) : -1;
+				if (moneyIdx >= 0) {
+					long v = ADMIN_MONEY[moneyIdx];
+					p.performCommand("mekanadmin " + (v > 0 ? "ver " : "al ") + t + " " + Math.abs(v));
+					getServer().getScheduler().runTask(this, () -> openAdminPanel(p, t));
+					return;
+				}
+				if (slot == 52) {
+					openAdminList(p, 0);
+				} else if (slot == 46) {
+					p.performCommand("mekanadmin yetenek sifirla " + t);
+				} else if (slot == 48) {
+					p.performCommand("mekanadmin fiyatsifirla " + t);
+				} else if (slot == 50) {
+					p.performCommand("mekanadmin sifirla " + t);
+					getServer().getScheduler().runTask(this, () -> openAdminPanel(p, t));
+				} else {
+					for (int i = 0; i < SLOTS.length && i < ids.size(); i++) {
+						if (SLOTS[i] + 9 == slot) {
+							p.performCommand("mekanadmin yetenek ver " + t + " " + ids.get(i));
+						}
+					}
+				}
+			}
+			default -> {
+			}
+		}
 	}
 
 	// ---- Kategorili mağaza ----
@@ -1030,6 +1457,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			}
 			case "para" -> msg(p, "&7Bakiyen: &6" + balance(id) + " Mekan Parası");
 			case "pay" -> {
+				if (a.length == 0) {
+					openPayList(p, 0);
+					return true;
+				}
 				if (a.length < 2) {
 					msg(p, "&eKullanım: /pay <oyuncu> <miktar>");
 					return true;
@@ -1051,6 +1482,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				msg(t, "&a" + p.getName() + " sana &f" + n + " &aMekan Parası gönderdi.");
 			}
 			case "fiyatlar" -> {
+				if (a.length == 0) {
+					openPrices(p, 0);
+					return true;
+				}
 				if (a.length > 0) {
 					Material q = Material.matchMaterial(a[0]);
 					long pr = q == null ? -1L : sellPrice(q);
@@ -1073,6 +1508,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				}
 			}
 			case "sat" -> {
+				if (a.length == 0) {
+					openSell(p);
+					return true;
+				}
 				ItemStack hand = p.getInventory().getItemInMainHand();
 				if (hand.getType().isAir()) {
 					msg(p, "&cElinde eşya yok.");
@@ -1123,6 +1562,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				}
 			}
 			case "yeteneklerim" -> {
+				if (a.length == 0) {
+					openActive(p);
+					return true;
+				}
 				boolean any = false;
 				for (String perk : PERKS.keySet()) {
 					if (active(id, perk)) {
@@ -1180,7 +1623,11 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			return true;
 		}
 		if (a.length == 0) {
-			adminHelp(sender);
+			if (sender instanceof Player ap) {
+				openAdminList(ap, 0);
+			} else {
+				adminHelp(sender);
+			}
 			return true;
 		}
 		String sub = a[0].toLowerCase(Locale.ROOT);
