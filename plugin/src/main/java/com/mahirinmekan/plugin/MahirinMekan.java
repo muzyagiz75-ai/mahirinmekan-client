@@ -777,10 +777,6 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		ItemStack cur = e.getCurrentItem();
 		switch (h.type) {
 			case "baltop" -> {
-				if (a.length == 0) {
-					openBaltop(p);
-					return true;
-				}
 				if (slot == 35) {
 					openMenu(p);
 				}
@@ -1655,6 +1651,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				msg(p, "&a" + count + " adet satıldı: &6+" + total + " Mekan Parası");
 			}
 			case "baltop" -> {
+				if (a.length == 0) {
+					openBaltop(p);
+					return true;
+				}
 				ConfigurationSection sec = data.getConfigurationSection("balance");
 				if (sec == null) {
 					msg(p, "&7Henüz kimse yok.");
