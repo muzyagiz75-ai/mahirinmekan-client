@@ -41,6 +41,12 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.Sound;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -119,7 +125,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	/** Mağaza yuvaları (45'lik envanter). */
-	private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+	private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
 
 	private static final List<String> WEAPONS = List.of("mekan_kilici", "simsek_kilici", "mekan_baltasi", "mekan_yayi");
 	private static final List<String> TOOLS = List.of("kazma3", "kurek3");
@@ -889,7 +895,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		inv.setItem(10, catItem(Material.NETHER_STAR, "&bYetenekler", "&7X-Ray, Reach, Fly, Hız...", "", "&eAçmak için tıkla"));
 		inv.setItem(12, catItem(Material.NETHERITE_SWORD, "&cÖzel Silahlar", "&7Büyülü kılıç, balta, yay", "", "&eAçmak için tıkla"));
 		inv.setItem(14, catItem(Material.NETHERITE_PICKAXE, "&6Aletler", "&73x3x3 Kazma ve Kürek", "", "&eAçmak için tıkla"));
-		inv.setItem(16, catItem(Material.SEA_LANTERN, "&dDekorasyon", "&7Süs blokları", "", "&eAçmak için tıkla"));
+		inv.setItem(16, catItem(Material.SEA_LANTERN, "&dDekorasyon", "&7Koltuk, masa, lamba ve süs blokları", "", "&eAçmak için tıkla"));
 		inv.setItem(22, catItem(Material.TOTEM_OF_UNDYING, "&aÖzel Eşyalar", "&7Zırh seti, şans sandığı, spawner", "", "&eAçmak için tıkla"));
 		inv.setItem(4, catItem(Material.GOLD_INGOT, "&6Bakiyen: &f" + balance(p.getUniqueId())));
 		inv.setItem(26, catItem(Material.ARROW, "&eAna Menü"));
@@ -908,7 +914,11 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				return EXTRAS;
 			default: {
 				ConfigurationSection sec = getConfig().getConfigurationSection("decor");
-				return sec == null ? new ArrayList<>() : new ArrayList<>(sec.getKeys(false));
+				List<String> l = new ArrayList<>(FURNITURE.keySet());
+				if (sec != null) {
+					l.addAll(sec.getKeys(false));
+				}
+				return l;
 			}
 		}
 	}
@@ -942,10 +952,16 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 	}
 
 	private long itemPrice(String cat, String id) {
+		if (FURNITURE.containsKey(id)) {
+			return furniturePrice(id);
+		}
 		return getConfig().getLong((cat.equals("decor") ? "decor." : "items.") + id + ".price", 1000L);
 	}
 
 	private ItemStack decorStack(String id) {
+		if (FURNITURE.containsKey(id)) {
+			return furnitureItem(id);
+		}
 		ConfigurationSection cs = getConfig().getConfigurationSection("decor." + id);
 		if (cs == null) {
 			return null;
@@ -1143,6 +1159,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (face == null) {
 			face = BlockFace.UP;
 		}
+		soundNear(origin.getLocation(), "mine", null);
 		int dx = face.getModX();
 		int dy = face.getModY();
 		int dz = face.getModZ();
@@ -1220,7 +1237,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		data.set("perks." + u + "." + id, until);
 		save();
 		apply(p, id);
-		snd(p, "coin", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
+		snd(p, "perk", Sound.BLOCK_BEACON_ACTIVATE);
 		msg(p, "&aSatın alındı: " + color(cs.getString("name", id)) + " &7(kalan " + fmt(until - now) + ")");
 	}
 
@@ -1557,7 +1574,10 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		UUID id = p.getUniqueId();
 		switch (c) {
 			case "magaza" -> openShop(p);
-			case "menu" -> openMenu(p);
+			case "menu" -> {
+				snd(p, "click", Sound.UI_BUTTON_CLICK);
+				openMenu(p);
+			}
 			case "gunluk" -> claimDaily(p);
 			case "gorev" -> openQuests(p);
 			case "pazar" -> {
@@ -1943,7 +1963,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (it.hasItemMeta()) {
 			String sid = it.getItemMeta().getPersistentDataContainer().get(shopKey(), PersistentDataType.STRING);
 			if (sid != null) {
-				long buy = getConfig().getLong("items." + sid + ".price", 1000L);
+				long buy = FURNITURE.containsKey(sid) ? furniturePrice(sid) : getConfig().getLong("items." + sid + ".price", 1000L);
 				if (sid.equals("zirh_seti")) {
 					buy = buy / 4;
 				}
@@ -2416,6 +2436,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		msg(p, "&aSatın alındı: &f" + item.getAmount() + "x &7(-" + price + ")");
 		Player sp = Bukkit.getPlayer(seller);
 		if (sp != null) {
+			snd(sp, "sold", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 			msg(sp, "&aPazarda eşyan satıldı: &6+" + net + " Mekan Parası &7(" + p.getName() + ")");
 		}
 		reopenMarket(p, false, h.page);
@@ -2498,6 +2519,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		if (bow != null && bow.hasItemMeta()
 			&& "explosive".equals(bow.getItemMeta().getPersistentDataContainer().get(itemKey(), PersistentDataType.STRING))) {
 			arrow.getPersistentDataContainer().set(itemKey(), PersistentDataType.STRING, "explosive");
+			soundNear(arrow.getLocation(), "shoot", null);
 		}
 	}
 
@@ -2606,6 +2628,228 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				return;
 			}
 		}
+	}
+
+	// ======== Vuruş sesleri ========
+	private final Map<UUID, Long> lastHitSound = new HashMap<>();
+
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void onHitSound(EntityDamageByEntityEvent e) {
+		if (!(e.getDamager() instanceof Player p)) {
+			return;
+		}
+		ItemStack tool = p.getInventory().getItemInMainHand();
+		if (tool.getType().isAir() || !tool.hasItemMeta()) {
+			return;
+		}
+		String id = tool.getItemMeta().getPersistentDataContainer().get(shopKey(), PersistentDataType.STRING);
+		if (id == null) {
+			return;
+		}
+		String key = id.equals("mekan_kilici") ? "slash" : id.equals("simsek_kilici") ? "zap" : id.equals("mekan_baltasi") ? "chop" : null;
+		long now = System.currentTimeMillis();
+		if (key != null && now - lastHitSound.getOrDefault(p.getUniqueId(), 0L) > 200L) {
+			lastHitSound.put(p.getUniqueId(), now);
+			soundNear(e.getEntity().getLocation(), key, null);
+		}
+	}
+
+	// ======== Mobilyalar ========
+	/** ad, varsayılan fiyat, tıklama yüksekliği, oturma yüksekliği (-1: oturulmaz). */
+	private record Furn(String name, long price, float height, double seat) {
+	}
+
+	/** Sıra, kaynak paketindeki model verisiyle (7360+i) aynı olmalı: resourcepack/tools/furniture.py */
+	private static final Map<String, Furn> FURNITURE = new LinkedHashMap<>();
+
+	static {
+		FURNITURE.put("koltuk", new Furn("&cKoltuk", 300L, 0.95f, 0.45));
+		FURNITURE.put("sandalye", new Furn("&6Sandalye", 150L, 1.05f, 0.49));
+		FURNITURE.put("masa", new Furn("&6Masa", 200L, 0.85f, -1));
+		FURNITURE.put("lamba", new Furn("&eLamba", 250L, 1.45f, -1));
+		FURNITURE.put("televizyon", new Furn("&9Televizyon", 400L, 1.05f, -1));
+		FURNITURE.put("saksi", new Furn("&aSaksı", 100L, 1.15f, -1));
+	}
+
+	private NamespacedKey decoKey() {
+		return new NamespacedKey(this, "deco");
+	}
+
+	private long furniturePrice(String id) {
+		return getConfig().getLong("furniture." + id + ".price", FURNITURE.get(id).price());
+	}
+
+	private ItemStack furnitureItem(String id) {
+		ItemStack it = new ItemStack(Material.PAPER);
+		ItemMeta m = it.getItemMeta();
+		m.setDisplayName(color(FURNITURE.get(id).name()));
+		List<String> lore = new ArrayList<>();
+		lore.add(color("&7Bloğun üstüne sağ tık: yerleştir"));
+		lore.add(color("&7Sol tık: geri al"));
+		if (FURNITURE.get(id).seat() >= 0) {
+			lore.add(color("&7Sağ tık: otur"));
+		}
+		m.setLore(lore);
+		m.setCustomModelData(7360 + new ArrayList<>(FURNITURE.keySet()).indexOf(id));
+		m.getPersistentDataContainer().set(decoKey(), PersistentDataType.STRING, id);
+		m.getPersistentDataContainer().set(shopKey(), PersistentDataType.STRING, id);
+		it.setItemMeta(m);
+		return it;
+	}
+
+	private String decoId(Entity en) {
+		return en.getPersistentDataContainer().get(decoKey(), PersistentDataType.STRING);
+	}
+
+	@EventHandler(priority = EventPriority.HIGH)
+	public void onFurniturePlace(PlayerInteractEvent e) {
+		if (e.getHand() != EquipmentSlot.HAND || e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null) {
+			return;
+		}
+		Player p = e.getPlayer();
+		ItemStack hand = p.getInventory().getItemInMainHand();
+		if (hand.getType().isAir() || !hand.hasItemMeta()) {
+			return;
+		}
+		String id = hand.getItemMeta().getPersistentDataContainer().get(decoKey(), PersistentDataType.STRING);
+		if (id == null || !FURNITURE.containsKey(id) || e.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) {
+			return;
+		}
+		e.setCancelled(true);
+		if (p.getGameMode() == GameMode.ADVENTURE || p.getGameMode() == GameMode.SPECTATOR) {
+			return;
+		}
+		Block at = e.getClickedBlock().getRelative(BlockFace.UP);
+		if (e.getBlockFace() != BlockFace.UP || !at.isPassable() || at.isLiquid()) {
+			p.sendActionBar(color("&7Mobilyayı boş bir yere, bloğun üstüne koy."));
+			return;
+		}
+		int inChunk = 0;
+		for (Entity en : at.getChunk().getEntities()) {
+			if (en instanceof Interaction && decoId(en) != null) {
+				inChunk++;
+				if (en.getLocation().getBlock().equals(at)) {
+					p.sendActionBar(color("&7Burada zaten mobilya var."));
+					return;
+				}
+			}
+		}
+		if (inChunk >= getConfig().getInt("furniture-per-chunk", 40)) {
+			p.sendActionBar(color("&cBu bölgede çok fazla mobilya var."));
+			return;
+		}
+		Furn f = FURNITURE.get(id);
+		Location floor = at.getLocation().add(0.5, 0, 0.5);
+		// Modelin ön yüzü oyuncuya baksın; 90 derecenin katlarına yuvarlanır
+		float yaw = Math.round((p.getLocation().getYaw() + 180f) / 90f) * 90f + (float) getConfig().getDouble("furniture-yaw-offset", 0);
+		ItemStack shown = furnitureItem(id);
+		ItemDisplay display = floor.getWorld().spawn(floor.clone().add(0, 0.5, 0), ItemDisplay.class, d -> {
+			d.setItemStack(shown);
+			d.setRotation(yaw, 0f);
+			d.getPersistentDataContainer().set(decoKey(), PersistentDataType.STRING, id);
+		});
+		floor.getWorld().spawn(floor, Interaction.class, i -> {
+			i.setInteractionWidth(0.9f);
+			i.setInteractionHeight(f.height());
+			i.setRotation(yaw, 0f);
+			i.getPersistentDataContainer().set(decoKey(), PersistentDataType.STRING, id);
+			i.getPersistentDataContainer().set(new NamespacedKey(this, "display"), PersistentDataType.STRING, display.getUniqueId().toString());
+			i.getPersistentDataContainer().set(new NamespacedKey(this, "owner"), PersistentDataType.STRING, p.getUniqueId().toString());
+		});
+		if (id.equals("lamba") && at.getType().isAir()) {
+			at.setType(Material.LIGHT);
+		}
+		if (p.getGameMode() != GameMode.CREATIVE) {
+			hand.setAmount(hand.getAmount() - 1);
+		}
+		soundNear(floor, "place", Sound.BLOCK_WOOD_PLACE);
+	}
+
+	@EventHandler
+	public void onFurnitureSit(PlayerInteractEntityEvent e) {
+		if (e.getHand() != EquipmentSlot.HAND || !(e.getRightClicked() instanceof Interaction box)) {
+			return;
+		}
+		String id = decoId(box);
+		if (id == null || !FURNITURE.containsKey(id)) {
+			return;
+		}
+		e.setCancelled(true);
+		Player p = e.getPlayer();
+		Furn f = FURNITURE.get(id);
+		if (f.seat() < 0 || p.isSneaking() || p.isInsideVehicle()) {
+			return;
+		}
+		Location at = box.getLocation().add(0, f.seat(), 0);
+		for (Entity en : at.getWorld().getNearbyEntities(at, 0.4, 0.6, 0.4)) {
+			if (en instanceof ArmorStand && decoId(en) != null && !en.getPassengers().isEmpty()) {
+				p.sendActionBar(color("&7Burada biri oturuyor."));
+				return;
+			}
+		}
+		ArmorStand seat = at.getWorld().spawn(at, ArmorStand.class, a -> {
+			a.setInvisible(true);
+			a.setMarker(true);
+			a.setGravity(false);
+			a.setPersistent(false);
+			a.getPersistentDataContainer().set(decoKey(), PersistentDataType.STRING, "seat");
+		});
+		seat.addPassenger(p);
+		snd(p, "sit", null);
+	}
+
+	@EventHandler
+	public void onSeatLeave(EntityDismountEvent e) {
+		if (e.getDismounted() instanceof ArmorStand seat && "seat".equals(decoId(seat))) {
+			getServer().getScheduler().runTask(this, seat::remove);
+		}
+	}
+
+	@EventHandler
+	public void onSeatQuit(PlayerQuitEvent e) {
+		Entity v = e.getPlayer().getVehicle();
+		if (v instanceof ArmorStand && "seat".equals(decoId(v))) {
+			v.remove();
+		}
+	}
+
+	@EventHandler
+	public void onFurniturePickup(PrePlayerAttackEntityEvent e) {
+		if (!(e.getAttacked() instanceof Interaction box)) {
+			return;
+		}
+		String id = decoId(box);
+		if (id == null || !FURNITURE.containsKey(id)) {
+			return;
+		}
+		e.setCancelled(true);
+		Player p = e.getPlayer();
+		String owner = box.getPersistentDataContainer().get(new NamespacedKey(this, "owner"), PersistentDataType.STRING);
+		if (!p.getUniqueId().toString().equals(owner) && !p.hasPermission("mekan.admin")) {
+			p.sendActionBar(color("&cBu mobilya sana ait değil."));
+			return;
+		}
+		String disp = box.getPersistentDataContainer().get(new NamespacedKey(this, "display"), PersistentDataType.STRING);
+		if (disp != null) {
+			Entity d = Bukkit.getEntity(UUID.fromString(disp));
+			if (d != null) {
+				d.remove();
+			}
+		}
+		Block at = box.getLocation().getBlock();
+		if (id.equals("lamba") && at.getType() == Material.LIGHT) {
+			at.setType(Material.AIR);
+		}
+		for (Entity en : box.getWorld().getNearbyEntities(box.getLocation(), 0.4, 1.0, 0.4)) {
+			if (en instanceof ArmorStand && "seat".equals(decoId(en))) {
+				en.remove();
+			}
+		}
+		box.remove();
+		if (p.getGameMode() != GameMode.CREATIVE) {
+			giveOrDrop(p, furnitureItem(id));
+		}
+		soundNear(at.getLocation(), "place", Sound.BLOCK_WOOD_BREAK);
 	}
 
 	private static long parse(String s) {

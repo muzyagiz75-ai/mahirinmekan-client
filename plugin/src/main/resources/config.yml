@@ -329,3 +329,21 @@ market:
 abilities:
   thunder-cooldown: 20
   flame-cooldown: 15
+
+# Mobilyalar (mağaza > Dekorasyon)
+furniture:
+  koltuk:
+    price: 300
+  sandalye:
+    price: 150
+  masa:
+    price: 200
+  lamba:
+    price: 250
+  televizyon:
+    price: 400
+  saksi:
+    price: 100
+furniture-per-chunk: 40
+# Mobilya ters yöne bakarsa 180 yap
+furniture-yaw-offset: 0
