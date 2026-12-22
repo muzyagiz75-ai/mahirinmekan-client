@@ -40,7 +40,9 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.Sound;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -614,6 +616,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			setBalance(p.getUniqueId(), balance(p.getUniqueId()) + total);
 			questProgress(p, "sell", count);
 			save();
+			snd(p, "coin", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 			msg(p, "&a" + count + " adet satıldı: &6+" + total + " Mekan Parası");
 		} else {
 			msg(p, "&7Satılacak eşya yok.");
@@ -1062,6 +1065,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		UUID u = p.getUniqueId();
 		long price = itemPrice(cat, id);
 		if (balance(u) < price) {
+			snd(p, "error", Sound.ENTITY_VILLAGER_NO);
 			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(u));
 			return;
 		}
@@ -1070,6 +1074,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		for (ItemStack left : p.getInventory().addItem(it).values()) {
 			p.getWorld().dropItemNaturally(p.getLocation(), left);
 		}
+		snd(p, "coin", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 		msg(p, "&aSatın alındı: " + it.getItemMeta().getDisplayName() + " &7(-" + price + ")");
 	}
 
@@ -1108,6 +1113,9 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		}
 		List<String> ids = catIds(h.cat);
 		if (idx < 0 || idx >= ids.size()) {
+			return;
+		}
+		if (!confirmed(p, h.cat + ":" + ids.get(idx), h.cat.equals("perks") ? priceOf(p.getUniqueId(), ids.get(idx)) : itemPrice(h.cat, ids.get(idx)))) {
 			return;
 		}
 		if (h.cat.equals("perks")) {
@@ -1199,6 +1207,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		UUID u = p.getUniqueId();
 		long price = priceOf(u, id);
 		if (balance(u) < price) {
+			snd(p, "error", Sound.ENTITY_VILLAGER_NO);
 			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(u));
 			return;
 		}
@@ -1211,6 +1220,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		data.set("perks." + u + "." + id, until);
 		save();
 		apply(p, id);
+		snd(p, "coin", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 		msg(p, "&aSatın alındı: " + color(cs.getString("name", id)) + " &7(kalan " + fmt(until - now) + ")");
 	}
 
@@ -1648,6 +1658,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				questProgress(p, "sell", count);
 				setBalance(id, balance(id) + total);
 				save();
+				snd(p, "coin", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 				msg(p, "&a" + count + " adet satıldı: &6+" + total + " Mekan Parası");
 			}
 			case "baltop" -> {
@@ -1981,6 +1992,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		data.set("daily." + u + ".streak", streak);
 		setBalance(u, balance(u) + reward);
 		save();
+		snd(p, "success", Sound.ENTITY_PLAYER_LEVELUP);
 		msg(p, "&aGünlük ödül: &6+" + reward + " Mekan Parası &7(seri: " + streak + " gün)");
 	}
 
@@ -2015,6 +2027,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		data.set("quests." + u + ".done." + id, true);
 		long reward = getConfig().getLong("quests." + id + ".reward", 200L);
 		setBalance(u, balance(u) + reward);
+		snd(p, "success", Sound.ENTITY_PLAYER_LEVELUP);
 		msg(p, "&aGörev tamamlandı: &f" + getConfig().getString("quests." + id + ".name", id) + " &6+" + reward);
 		boolean all = true;
 		for (String q : today) {
@@ -2185,6 +2198,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		long price = itemPrice("extras", id);
 		UUID u = p.getUniqueId();
 		if (balance(u) < price) {
+			snd(p, "error", Sound.ENTITY_VILLAGER_NO);
 			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(u));
 			return;
 		}
@@ -2211,7 +2225,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				giveOrDrop(p, new ItemStack(win.m(), win.amt()));
 				msg(p, "&6Sandıktan çıktı: &f" + win.amt() + "x " + win.m().name().toLowerCase(Locale.ROOT).replace('_', ' '));
 			}
-			p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
+			snd(p, "crate", Sound.ENTITY_PLAYER_LEVELUP);
 			save();
 			return;
 		}
@@ -2232,6 +2246,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		setBalance(u, balance(u) - price);
 		giveOrDrop(p, it);
 		save();
+		snd(p, "coin", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 		msg(p, "&aSatın alındı: " + it.getItemMeta().getDisplayName() + " &7(-" + price + ")");
 	}
 
@@ -2383,7 +2398,11 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			return;
 		}
 		UUID b = p.getUniqueId();
+		if (balance(b) >= price && !confirmed(p, "pazar:" + id, price)) {
+			return;
+		}
 		if (balance(b) < price) {
+			snd(p, "error", Sound.ENTITY_VILLAGER_NO);
 			msg(p, "&cYetersiz para. Gerekli: &f" + price + "&c, bakiyen: &f" + balance(b));
 			return;
 		}
@@ -2393,6 +2412,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 		setBalance(seller, balance(seller) + net);
 		save();
 		giveOrDrop(p, item);
+		snd(p, "coin", Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 		msg(p, "&aSatın alındı: &f" + item.getAmount() + "x &7(-" + price + ")");
 		Player sp = Bukkit.getPlayer(seller);
 		if (sp != null) {
@@ -2448,6 +2468,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				}
 			}
 			p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, p.getLocation().add(0, 1, 0), 80, 3, 1, 3, 0.1);
+			soundNear(p.getLocation(), "thunder", Sound.ENTITY_LIGHTNING_BOLT_THUNDER);
 			p.sendActionBar(color("&eYıldırım Dalgası! &7(" + n + " hedef)"));
 		} else if ("flame".equals(tag)) {
 			if (!cooldownOk(p, "flame", getConfig().getLong("abilities.flame-cooldown", 15L) * 1000L)) {
@@ -2463,6 +2484,7 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 				}
 			}
 			p.getWorld().spawnParticle(Particle.FLAME, p.getLocation().add(0, 1, 0), 120, 2.5, 0.6, 2.5, 0.03);
+			soundNear(p.getLocation(), "flame", Sound.ITEM_FIRECHARGE_USE);
 			p.sendActionBar(color("&6Alev Dalgası! &7(" + n + " hedef)"));
 		}
 	}
@@ -2486,10 +2508,105 @@ public final class MahirinMekan extends JavaPlugin implements Listener {
 			return;
 		}
 		Entity src = arrow.getShooter() instanceof Entity en ? en : null;
+		soundNear(arrow.getLocation(), "boom", null);
 		arrow.getWorld().createExplosion(arrow.getLocation(), 2.2f, false, false, src);
 		arrow.remove();
 	}
 
+
+	// ======== Sesler ve onay ========
+	private final Set<UUID> packLoaded = new HashSet<>();
+	private final Map<UUID, String> pendingKey = new HashMap<>();
+	private final Map<UUID, Long> pendingTime = new HashMap<>();
+
+	@EventHandler
+	public void onPackStatus(PlayerResourcePackStatusEvent e) {
+		if (e.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
+			packLoaded.add(e.getPlayer().getUniqueId());
+		} else if (e.getStatus() == PlayerResourcePackStatusEvent.Status.DECLINED
+			|| e.getStatus() == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD) {
+			packLoaded.remove(e.getPlayer().getUniqueId());
+		}
+	}
+
+	@EventHandler
+	public void onPackQuit(PlayerQuitEvent e) {
+		packLoaded.remove(e.getPlayer().getUniqueId());
+		pendingKey.remove(e.getPlayer().getUniqueId());
+		pendingTime.remove(e.getPlayer().getUniqueId());
+	}
+
+	/** Paket yüklüyse özel ses, değilse vanilla yedeği (null: yedek yok). */
+	private void snd(Player p, String key, Sound fallback) {
+		if (packLoaded.contains(p.getUniqueId())) {
+			p.playSound(p.getLocation(), "mekan:" + key, 1f, 1f);
+		} else if (fallback != null) {
+			p.playSound(p.getLocation(), fallback, 0.7f, 1f);
+		}
+	}
+
+	private void soundNear(Location at, String key, Sound fallback) {
+		for (Player o : at.getWorld().getPlayers()) {
+			if (o.getLocation().distanceSquared(at) > 32 * 32) {
+				continue;
+			}
+			if (packLoaded.contains(o.getUniqueId())) {
+				o.playSound(at, "mekan:" + key, 1.5f, 1f);
+			} else if (fallback != null) {
+				o.playSound(at, fallback, 0.8f, 1f);
+			}
+		}
+	}
+
+	/** Pahalı alımlarda 5 saniye içinde ikinci tıklama ister. */
+	private boolean confirmed(Player p, String key, long price) {
+		long limit = getConfig().getLong("confirm-above", 1500L);
+		if (limit <= 0 || price < limit) {
+			return true;
+		}
+		UUID u = p.getUniqueId();
+		long now = System.currentTimeMillis();
+		if (key.equals(pendingKey.get(u)) && now - pendingTime.getOrDefault(u, 0L) < 5000L) {
+			pendingKey.remove(u);
+			return true;
+		}
+		pendingKey.put(u, key);
+		pendingTime.put(u, now);
+		snd(p, "click", Sound.UI_BUTTON_CLICK);
+		msg(p, "&e" + price + " Mekan Parası harcanacak. Onaylamak için 5 saniye içinde tekrar tıkla.");
+		return false;
+	}
+
+	private boolean ourGui(InventoryHolder h) {
+		return h instanceof ShopHolder || h instanceof MenuHolder || h instanceof GuiHolder;
+	}
+
+	@EventHandler
+	public void onGuiSound(InventoryClickEvent e) {
+		if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != e.getView().getTopInventory()
+			|| !ourGui(e.getView().getTopInventory().getHolder())) {
+			return;
+		}
+		ItemStack it = e.getCurrentItem();
+		if (it != null && !it.getType().isAir() && it.getType() != Material.GRAY_STAINED_GLASS_PANE) {
+			snd(p, "click", Sound.UI_BUTTON_CLICK);
+		}
+	}
+
+	/** Menüye sürüklenen eşya kapanınca kaybolurdu; satış menüsü dışında sürüklemeyi engelle. */
+	@EventHandler
+	public void onGuiDrag(InventoryDragEvent e) {
+		InventoryHolder h = e.getView().getTopInventory().getHolder();
+		if (!ourGui(h) || (h instanceof GuiHolder g && g.type.equals("sell"))) {
+			return;
+		}
+		for (int raw : e.getRawSlots()) {
+			if (raw < e.getView().getTopInventory().getSize()) {
+				e.setCancelled(true);
+				return;
+			}
+		}
+	}
 
 	private static long parse(String s) {
 		try {

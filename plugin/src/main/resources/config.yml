@@ -112,6 +112,8 @@ block-patterns:
 # Mağazadaki yetenekler. price = fiyat, minutes = süre (dakika).
 # Her satın alım fiyatı artırır: price * (1 + price-step * son satın alım sayısı). Sayı 10 dakikada bir 1 azalır.
 price-step: 0.25
+# Bu fiyat ve üstündeki alımlarda ikinci tıklama istenir (0 = kapalı)
+confirm-above: 1500
 # Mağaza eşyalarını geri satarken alış fiyatının oranı
 shop-sell-ratio: 0.4
 # Büyülü eşyada toplam büyü seviyesi başına ek satış değeri
